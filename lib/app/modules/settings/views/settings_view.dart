@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:qaza_log/app/modules/auth/controllers/firebase_auth.dart';
-
-import '../../../services/sync_with_firebase.dart';
+import 'package:qaza_log/app/utilities/bouncyTap.dart';
+import '../../../data/store_user_data.dart';
 import '../../../theme/app_colors.dart';
 import '../controllers/settings_controller.dart';
 
@@ -18,59 +16,92 @@ class SettingsView extends GetView<SettingsController> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundColor,
+        surfaceTintColor: AppColors.backgroundColor,
+        elevation: 0,
+        title: Text("Settings"),
+        centerTitle: true,
+        shadowColor: AppColors.emerald100,
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.only(left: 20, right: 20, top: 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+
               Text(
-                "Settings",
-                style: GoogleFonts.inter(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.blackColor
-                ),
-              ),
-        
-              SizedBox(height: 20,),
-        
-              ///--------Account Profile--------///
-              Container(
-                width: MediaQuery.of(context).size.width,
-                padding: EdgeInsets.only(top: 6, bottom: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.whiteColor,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.emerald500.withOpacity(0.5)
-                    )
-                  ]
-                ),
-                child: ListTile(
-                  leading: Container(
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.grey400.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12,),
-                    ),
-                    child: Icon(Icons.person, color: AppColors.greyColor, size: 20,),
-                  ),
-                  title: Text(
-                    "Account Profile",
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
+                  "ACCOUNT",
+                  style: GoogleFonts.inter(
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF324154)
-                    )
-                  ),
-                  trailing: Icon(LucideIcons.chevronRight, color: AppColors.grey400,),
+                      color: AppColors.grey400,
+                      letterSpacing: 1
+                  )
+              ),
+
+              SizedBox(height: 10,),
         
+              ///--------Account Profile--------///
+              BouncyTap(
+                onTap: () {
+                  //Get.toNamed(Routes.PROFILE);
+                },
+                child: Container(
+                  width: MediaQuery.of(context).size.width,
+                  padding: EdgeInsets.only(top: 14, bottom: 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.emerald500.withOpacity(0.5)
+                      )
+                    ]
+                  ),
+                  child: ListTile(
+                    leading: ClipOval(child: Image.network("${controller.photoURL}",)),
+                    title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                        "${controller.displayName}",
+                        style: GoogleFonts.inter(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF324154)
+                        )),
+
+
+                        Text(
+                            "${controller.email}",
+                            style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.grey400
+                            )),
+                      ],
+                    ),
+                    trailing: Icon(LucideIcons.chevronRight, color: AppColors.grey400,),
+
+                  ),
                 ),
               ),
               ///--------Account Profile--------///
         
+              SizedBox(height: 25,),
+              
+              Text(
+                "PREFERENCES",
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.grey400,
+                  letterSpacing: 1
+                )
+              ),
+
               SizedBox(height: 10,),
         
               ///--------Prayer Notification--------///
@@ -86,80 +117,307 @@ class SettingsView extends GetView<SettingsController> {
                       )
                     ]
                 ),
-                child: ListTile(
-                  leading: Container(
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.grey400.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12,),
-                    ),
-                    child: Icon(Icons.notifications, color: AppColors.greyColor, size: 20,),
-                  ),
-                  title: Text(
-                      "Notifications",
-                      style: GoogleFonts.inter(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF324154)
-                      )
-                  ),
-                  trailing: SizedBox(
-                    height: 15,
-                    width: 15,
-                    child: Transform.scale(
-                      scale: 0.9,
-                      child: Obx(() => Switch(
-                        value: controller.toggleOn.value,
-                        onChanged: (value) {
-                          controller.setToggle(value);
-                        },
-                        activeColor: AppColors.emerald50,
-                        activeTrackColor: AppColors.emerald500,
-                        inactiveThumbColor: AppColors.grey400,
-                        inactiveTrackColor: AppColors.grey200,
-                        padding: EdgeInsets.all(0),
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        
+                child: Column(
+                  children: [
+
+                    ListTile(
+                      contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
+                      leading: Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.ishaColor.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12,),
+                        ),
+                        child: Icon(Icons.notifications, color: AppColors.ishaColor, size: 20,),
+                      ),
+                      title: Text(
+                          "Notifications",
+                          style: GoogleFonts.inter(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF324154)
+                          )
+                      ),
+                      trailing: Transform.scale(
+                        scale: 0.9,
+                        child: Obx(() => Switch(
+                          value: controller.toggleOn.value,
+                          onChanged: (value) {
+                            controller.setToggle(value);
+                          },
+                          activeColor: AppColors.emerald50,
+                          activeTrackColor: AppColors.emerald500,
+                          inactiveThumbColor: AppColors.grey400,
+                          inactiveTrackColor: AppColors.grey200,
+                          padding: EdgeInsets.all(0),
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+
+                        ),
+                      ),
+                                            ),
+                                  ),
+
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+
+                    BouncyTap(
+                      onTap: () {  },
+                      child: ListTile(
+                        contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
+                        leading: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.fajrColor.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12,),
+                          ),
+                          child: Icon(LucideIcons.goal, color: AppColors.fajrColor, size: 20,),
+                        ),
+                        title: Text(
+                            "Daily Qaza Goal",
+                            style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF324154)
+                            )
+                        ),
+                        trailing: Padding(
+                          padding: const EdgeInsets.only(left: 14.0),
+                          child: Text(
+                            "3 / Day",
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.grey400
+                            )
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-        
-                ),
-              )),
+
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+
+                    BouncyTap(
+                      onTap: () {  },
+                      child: ListTile(
+                        contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
+                        leading: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.emerald500.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12,),
+                          ),
+                          child: Icon(Icons.language, color: AppColors.emerald500, size: 20,),
+                        ),
+                        title: Text(
+                            "Language",
+                            style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF324154)
+                            )
+                        ),
+                        trailing: Text(
+                          "English",
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.grey400
+                          )
+                        ),
+                      ),
+                    ),
+                  ],
+                )),
               ///--------Prayer Notification--------///
-        
-        
+
+
+              SizedBox(height: 25,),
+
+              Text(
+                  "DATA & SECURITY",
+                  style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.grey400,
+                      letterSpacing: 1
+                  )
+              ),
+
               SizedBox(height: 10,),
         
         
               ///--------Reset Btn--------///
               Container(
                 width: MediaQuery.of(context).size.width,
-                padding: EdgeInsets.only(top: 14, bottom: 14),
+                padding: EdgeInsets.only(top: 6, bottom: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.maghribColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.maghribColor.withOpacity(0.1), width: 1)
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                          color: AppColors.emerald500.withOpacity(0.5)
+                      )
+                    ]
                 ),
-                child: Center(
-                  child: Text(
-                    "Reset Data",
-                    style: GoogleFonts.inter(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.maghribColor.withAlpha(500)
-                    )
-                  ),
+                child: Column(
+                  children: [
+
+                    BouncyTap(
+                      onTap: () {  },
+                      child: ListTile(
+                        contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
+                        leading: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.greyColor.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12,),
+                          ),
+                          child: Icon(Icons.privacy_tip_rounded, color: AppColors.greyColor, size: 20,),
+                        ),
+                        title: Text(
+                            "Privacy Policy",
+                            style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF324154)
+                            )
+                        ),
+                        trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
+                      ),
+                    ),
+
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+
+                    BouncyTap(
+                      onTap: () {  },
+                      child: ListTile(
+                        contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
+                        leading: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12,),
+                          ),
+                          child: Icon(LucideIcons.upload, color: Colors.red, size: 20,),
+                        ),
+                        title: Text(
+                            "Export My Data",
+                            style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF324154)
+                            )
+                        ),
+                        trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
+                      ),
+                    ),
+
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+
+                    BouncyTap(
+                      onTap: () {  },
+                      child: ListTile(
+                        contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
+                        leading: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.green.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12,),
+                          ),
+                          child: Icon(LucideIcons.download, color: Colors.green, size: 20,),
+                        ),
+                        title: Text(
+                            "Import My Data",
+                            style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF324154)
+                            )
+                        ),
+                        trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
+                      ),
+                    ),
+
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+
+                    SizedBox(height: 10,),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.only(top: 12, bottom: 12),
+                        decoration: BoxDecoration(
+                            color: AppColors.maghribColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.maghribColor.withOpacity(0.1), width: 1)
+                        ),
+                        child: Center(
+                          child: Text(
+                            "Reset Data",
+                            style: GoogleFonts.inter(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.maghribColor.withAlpha(500)
+                            )
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 10,),
+                  ],
+                ),
+              ),
+
+
+              SizedBox(height: 20,),
+
+
+              Container(
+                width: MediaQuery.of(context).size.width,
+                padding: EdgeInsets.only(top: 6, bottom: 6),
+                decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                          color: AppColors.emerald500.withOpacity(0.5)
+                      )
+                    ]
+                ),
+                child: Column(
+                  children: [
+
+                    BouncyTap(
+                      onTap: () {  },
+                      child: ListTile(
+                        contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
+                        leading: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryColor.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12,),
+                          ),
+                          child: Icon(Icons.help_outline_rounded, color: AppColors.primaryColor, size: 20,),
+                        ),
+                        title: Text(
+                            "Help & Support",
+                            style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF324154)
+                            )
+                        ),
+                        trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
+                      ),
+                    ),
+
+                  ],
                 ),
               ),
               ///--------Reset Btn--------///
 
 
-              ElevatedButton(onPressed: (){
-                controller.signOut();
-                }, child: Text("Logout")),
-        
-        
               SizedBox(height: 20,),
 
 
@@ -236,23 +494,7 @@ class SettingsView extends GetView<SettingsController> {
                             ),
                             onPressed: () async { // On tap Function is hereeeeeeeeeeeeeee
 
-                              if(controller.isLoggedIn == false) {
-                                Get.snackbar("Error", "You are not logged in");
-                                return;
-                              }
-
-                              controller.isSyncing.value = true;
-
-                              try{
-                                await SyncWithFirebase().uploadToFirestore();
-                                controller.lastSyncedBox.put('last_sync', DateTime.now().toString());
-                                controller.isSyncing.value = false;
-                                controller.lastSyncTime.value = DateTime.now();
-
-                              } catch (e){
-                                print("Sync error: $e");
-                              }
-
+                              await StoreUserData().syncUserDataToCloud(controller.user_details.get('user_details')['uid']);
 
                             },
                             child: controller.isSyncing.value
@@ -311,10 +553,11 @@ class SettingsView extends GetView<SettingsController> {
                     color: Colors.grey
                   )
                 ),
-              )
+              ),
         
         
-        
+
+              SizedBox(height: 20,)
         
         
             ],

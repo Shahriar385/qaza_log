@@ -1,16 +1,14 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hive/hive.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:qaza_log/app/modules/launcher/controllers/launcher_controller.dart';
 import 'package:qaza_log/app/theme/app_colors.dart';
 import 'package:qaza_log/app/utilities/bouncyTap.dart';
-
+import '../../qaza/models/qaza_namaz_hive_model.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -18,9 +16,15 @@ class HomeView extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
 
-    HomeController controller = Get.put(HomeController());
-    LauncherController launcherController = Get.put(LauncherController());
+    final controller = Get.put(HomeController());
+    final launcherController = Get.put(LauncherController());
+    final qazaBox = Hive.box<QazaNamazHiveModel>('qaza_box');
 
+
+    /// Flutter forced me to write here this two line of code
+    if(!controller.userBox.get("isLoggedIn")){
+      controller.isLoading.value = false;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -29,8 +33,7 @@ class HomeView extends GetView<HomeController> {
         color: AppColors.emerald500,
         backgroundColor: Colors.transparent,
         onRefresh: () async {
-          Get.delete<HomeController>();
-          Get.put(HomeController());
+          controller.overAllProgress(qazaBox);
         },
         child: SingleChildScrollView(
           child: Padding(
@@ -70,27 +73,41 @@ class HomeView extends GetView<HomeController> {
                       ),
 
                       Positioned(
-                        top: 20,
+                        top: 15,
                         left: 20,
-                        child: const Text(
-                          "Spiritual Note",
-                          style: TextStyle(
+                        child: Text(
+                          "As-salaam-alaikum, ${controller.userBox.get("isLoggedIn")? controller.userBox.get('user_details')['displayName']: ""}",
+                          style: const TextStyle(
                             color: Colors.white70,
-                            fontSize: 12,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       Padding(
-                        padding: EdgeInsetsGeometry.only(top: 40, left: 20, bottom: 20, right: 20),
+                        padding: EdgeInsetsGeometry.only(top: 40, left: 20, bottom: 40, right: 20),
                         child: const Text(
-                          "May Allah accept your incredible dedication and wrap you in His infinite mercy for clearing your debts to Him. Now, let every future prayer be a joyful and steadfast conversation with your Creator, rooted in the consistency He loves so dearly.",
+                          '"The most beloved of deeds to Allah are those that are most consistent, even if they are small."',
                           style: TextStyle(
                               color: Colors.white,
-                              fontSize: 16,
+                              fontSize: 18,
                               height: 1.5,
-                              fontWeight: FontWeight.bold
+                              fontWeight: FontWeight.bold,
+                            fontStyle: FontStyle.italic
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12,),
+                      Positioned(
+                        bottom: 15,
+                        right: 20,
+                        child: Text(
+                          "(Sahih Bukhari 6464)",
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -131,7 +148,22 @@ class HomeView extends GetView<HomeController> {
                       const SizedBox(height: 12),
 
                       Obx((){
-                        double progressValue = (controller.totalQazaPrayers.value - controller.totalRemainingPrayers.value) / controller.totalQazaPrayers.value;
+                        // FIX: Check for division by zero
+                        double progressValue = 0.0;
+                        if (controller.totalQazaPrayers.value > 0) {
+                          progressValue = (controller.totalQazaPrayers.value -
+                              controller.totalRemainingPrayers.value) /
+                              controller.totalQazaPrayers.value;
+                        }
+
+                        // FIX: Ensure progressValue is valid (not NaN or Infinity)
+                        if (progressValue.isNaN || progressValue.isInfinite) {
+                          progressValue = 0.0;
+                        }
+
+                        // FIX: Clamp value between 0 and 1
+                        progressValue = progressValue.clamp(0.0, 1.0);
+
                         return Row(
                           children: [
 
@@ -143,12 +175,14 @@ class HomeView extends GetView<HomeController> {
                                     height: 80,
                                     child: Transform.rotate(
                                       angle: 1.5,
-                                      child: CircularProgressIndicator(
-                                        value: controller.circleAnimation.value,
-                                        strokeWidth: 16,
-                                        backgroundColor: AppColors.grey200,
-                                        color: Colors.green,
-                                      ),
+                                      child: Obx((){
+                                        return !controller.isLoading.value? CircularProgressIndicator(
+                                          value: progressValue,
+                                          strokeWidth: 16,
+                                          backgroundColor: AppColors.grey200,
+                                          color: Colors.green,
+                                        ): CircularProgressIndicator(color: AppColors.emerald500,);
+                                      })
                                     ),
                                   );
                                 },
@@ -163,14 +197,20 @@ class HomeView extends GetView<HomeController> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        "${(progressValue * 100).toStringAsFixed(1)}%",
-                                        style: GoogleFonts.inter(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 24,
-                                          color: AppColors.primaryColor,
-                                        ),
-                                      ),
+                                      Obx((){
+                                        return Text(
+                                          // FIX: Check if totalQazaPrayers is 0
+                                          controller.totalQazaPrayers.value == 0
+                                              ? "0.0%"
+                                              : "${(progressValue * 100).toStringAsFixed(1)}%",
+                                          style: GoogleFonts.inter(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 24,
+                                            color: AppColors.primaryColor,
+                                          ),
+                                        );
+                                      }),
+
                                       Text(
                                         "${controller.totalQazaPrayers.value.toInt() - controller.totalRemainingPrayers.value.toInt()} / ${controller.totalQazaPrayers.value.toInt()}", // Replace with actual completed/total
                                         style: TextStyle(
@@ -181,20 +221,29 @@ class HomeView extends GetView<HomeController> {
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  LinearProgressIndicator(
-                                    value: progressValue,
-                                    backgroundColor: Colors.grey[300],
-                                    color: Colors.green,
-                                    minHeight: 6,
-                                  ),
+                                  Obx((){
+                                    return !controller.isLoading.value? LinearProgressIndicator(
+                                      value: progressValue,
+                                      backgroundColor: Colors.grey[300],
+                                      color: Colors.green,
+                                      minHeight: 6,
+                                    ): LinearProgressIndicator(color: AppColors.emerald500,);
+                                  }),
                                   const SizedBox(height: 8),
-                                  Text(
+                                  controller.totalQazaPrayers.value.toInt()-controller.totalRemainingPrayers.value.toInt() == 0
+                                    ?Text(
+                                    "You haven't started praying your Qaza's yet",
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey,
+                                    ),
+                                  ) : Text(
                                     "You've completed ${controller.totalQazaPrayers.value.toInt()-controller.totalRemainingPrayers.value.toInt()} prayers so far. Ma Sha Allah!",
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey,
                                     ),
-                                  ),
+                                  )
                                 ],
                               ),
                             )
@@ -261,6 +310,7 @@ class HomeView extends GetView<HomeController> {
                                   style: GoogleFonts.inter(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
+                                    color: AppColors.slate900
                                   )
                               ),
 
@@ -326,6 +376,7 @@ class HomeView extends GetView<HomeController> {
                                   style: GoogleFonts.inter(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
+                                    color: AppColors.slate900
                                   )
                               ),
 

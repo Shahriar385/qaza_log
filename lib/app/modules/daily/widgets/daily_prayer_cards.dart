@@ -8,22 +8,26 @@ class DailyPrayerCards extends StatefulWidget {
 
   Icon prayerIcon;
   String prayerName;
+  int index;
+  final DailyController controller; // Add this
 
   DailyPrayerCards({
     super.key,
     required this.prayerIcon,
     required this.prayerName,
+    required this.index,
+    required this.controller, // Add this
   });
-
   @override
   State<StatefulWidget> createState() {
-    // TODO: implement createState
     return DailyPrayerCardsState();
   }
 }
 
 class DailyPrayerCardsState extends State<DailyPrayerCards>{
+
   late var controller = DailyController();
+
 
   @override
   void initState() {
@@ -35,7 +39,6 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
   @override
   Widget build(BuildContext context) {
 
-    // TODO: implement build
     return AnimatedBuilder(
         animation: controller.controller,
         builder: (_, _) {
@@ -46,7 +49,7 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
               child: Transform.rotate(
                 angle: controller.rotationAnimation.value,
                 child: Card(
-                    elevation: 20,
+                    elevation: widget.index == 0 ? 10:0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(42),
                     ),
@@ -61,12 +64,13 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                         padding: const EdgeInsets.only(left: 16, right: 16, top: 18,bottom: 16),
                         child: Column(
                           children: [
+                            SizedBox(height: 30,),
                             Container(
                                 padding: EdgeInsets.symmetric(vertical: 15, horizontal: 18),
                                 decoration: BoxDecoration(
-                                    color: AppColors.fajrColor.withOpacity(0.1),
+                                    color: widget.prayerIcon.color?.withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: AppColors.fajrColor.withOpacity(0.1), width: 1)
+                                    border: Border.all(color: widget.prayerIcon.color!.withOpacity(0.1), width: 1)
                                 ),
                                 child: widget.prayerIcon,
                             ),
@@ -101,6 +105,35 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                                   child: InkWell(
                                     onTap: (){
                                       controller.markMiss();
+                                      widget.controller.box.put("dailyPrayerCompleted", widget.controller.dailyPrayerCompleted.value);
+
+                                      if(widget.prayerName == "Isha"){
+
+                                        // Get current date for comparison
+                                        String currentDate = widget.controller.previousPrayerDetailsMap["date"];
+
+                                        // Find index of existing entry with same date
+                                        int existingIndex = widget.controller.previousPrayerDetailsList.indexWhere(
+                                                (map) => map['date'] == currentDate
+                                        );
+
+                                        if (existingIndex != -1) {
+                                          // Replace existing map
+                                          widget.controller.previousPrayerDetailsList[existingIndex] = widget.controller.previousPrayerDetailsMap;
+                                        } else {
+                                          // Add new map if date doesn't exist
+                                          widget.controller.previousPrayerDetailsList.add(widget.controller.previousPrayerDetailsMap);
+                                        }
+
+
+                                        widget.controller.box.put("previousPrayerDetailsList", widget.controller.previousPrayerDetailsList);
+                                        widget.controller.box.put("allLogComplete", true);
+                                        widget.controller.allLogComplete.value = true;
+
+                                      }
+
+                                      widget.controller.dailyPrayers.add(0);
+                                      widget.controller.box.put("dailyPrayersList", widget.controller.dailyPrayers);
                                     },
                                     child: Container(
                                       padding: EdgeInsets.symmetric(vertical: 20),
@@ -131,6 +164,36 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                                   child: InkWell(
                                     onTap: (){
                                       controller.markDone();
+                                      widget.controller.dailyPrayerCompleted.value++;
+                                      widget.controller.box.put("dailyPrayerCompleted", widget.controller.dailyPrayerCompleted.value);
+
+                                      if(widget.prayerName == "Isha"){
+
+                                        // Get current date for comparison
+                                        String currentDate = widget.controller.previousPrayerDetailsMap["date"];
+
+                                        // Find index of existing entry with same date
+                                        int existingIndex = widget.controller.previousPrayerDetailsList.indexWhere(
+                                                (map) => map['date'] == currentDate
+                                        );
+
+                                        if (existingIndex != -1) {
+                                          // Replace existing map
+                                          widget.controller.previousPrayerDetailsList[existingIndex] = widget.controller.previousPrayerDetailsMap;
+                                        } else {
+                                          // Add new map if date doesn't exist
+                                          widget.controller.previousPrayerDetailsList.add(widget.controller.previousPrayerDetailsMap);
+                                        }
+
+
+                                        widget.controller.box.put("previousPrayerDetailsList", widget.controller.previousPrayerDetailsList);
+                                        widget.controller.box.put("allLogComplete", true);
+                                        widget.controller.allLogComplete.value = true;
+
+                                      }
+
+                                      widget.controller.dailyPrayers.add(1);
+                                      widget.controller.box.put("dailyPrayersList", widget.controller.dailyPrayers);
                                     },
                                     child: Container(
                                       padding: EdgeInsets.symmetric(vertical: 20),

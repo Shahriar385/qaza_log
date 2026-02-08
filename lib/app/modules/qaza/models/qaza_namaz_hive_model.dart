@@ -41,6 +41,8 @@ class QazaNamazHiveModel extends HiveObject {
   bool qazaCalculated;
 
 
+
+
   /// Main constructor
   QazaNamazHiveModel({
     required this.remainingFajrPrayers,
@@ -72,6 +74,7 @@ class QazaNamazHiveModel extends HiveObject {
       "totalIshaPrayers": totalIshaPrayers,
       "remainingIshaPrayers": remainingIshaPrayers,
       "totalQazaNamaz": totalQazaNamaz,
+      "qazaCalculated": qazaCalculated,
     };
   }
 
@@ -91,7 +94,37 @@ class QazaNamazHiveModel extends HiveObject {
         totalAsrPrayers: map["totalAsrPrayers"],
         totalMaghribPrayers: map["totalMaghribPrayers"],
         totalIshaPrayers: map["totalIshaPrayers"],
-        qazaCalculated: map["qazaCalculated"]
+        qazaCalculated: map["qazaCalculated"],
+    );
+  }
+
+  QazaNamazHiveModel copyWith({
+    double? remainingFajrPrayers,
+    double? remainingDhuhrPrayers,
+    double? remainingAsrPrayers,
+    double? remainingMaghribPrayers,
+    double? remainingIshaPrayers,
+    double? totalQazaNamaz,
+    double? totalFajrPrayers,
+    double? totalDhuhrPrayers,
+    double? totalAsrPrayers,
+    double? totalMaghribPrayers,
+    double? totalIshaPrayers,
+    bool? qazaCalculated,
+  }){
+    return QazaNamazHiveModel(
+      remainingFajrPrayers: remainingFajrPrayers ?? this.remainingFajrPrayers,
+      remainingDhuhrPrayers: remainingDhuhrPrayers ?? this.remainingDhuhrPrayers,
+      remainingAsrPrayers: remainingAsrPrayers ?? this.remainingAsrPrayers,
+      remainingMaghribPrayers: remainingMaghribPrayers ?? this.remainingMaghribPrayers,
+      remainingIshaPrayers: remainingIshaPrayers ?? this.remainingIshaPrayers,
+      totalQazaNamaz: totalQazaNamaz ?? this.totalQazaNamaz,
+      totalFajrPrayers: totalFajrPrayers ?? this.totalFajrPrayers,
+      totalDhuhrPrayers: totalDhuhrPrayers ?? this.totalDhuhrPrayers,
+      totalAsrPrayers: totalAsrPrayers ?? this.totalAsrPrayers,
+      totalMaghribPrayers: totalMaghribPrayers ?? this.totalMaghribPrayers,
+      totalIshaPrayers: totalIshaPrayers ?? this.totalIshaPrayers,
+      qazaCalculated: qazaCalculated ?? this.qazaCalculated,
     );
   }
 

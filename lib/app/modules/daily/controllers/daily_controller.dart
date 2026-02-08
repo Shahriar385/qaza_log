@@ -1,5 +1,7 @@
 import 'package:flutter/animation.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:hive/hive.dart';
 
 enum ExitDirection { left, right }
 
@@ -11,10 +13,43 @@ class DailyController extends GetxController with GetSingleTickerProviderStateMi
   late  Animation<double> opacityAnimation;
   late  Animation<double> rotationAnimation;
 
+  late ScrollController scrollController;
+  late GlobalKey historySectionKey;
+
+  RxInt dailyPrayerCompleted = 0.obs;
+
+  RxBool allLogComplete = false.obs;
+
+  // This list will be added inside previousPrayerDetailsMap
+  List<dynamic> dailyPrayers = [];
+
+  Box box = Hive.box('daily_box');
+
+  // This is the final list for one day
+  List previousPrayerDetailsList = [];
+
+  // Map will be added inside previousPrayerDetailsList
+  late Map previousPrayerDetailsMap = {
+    "date": formattedDate(DateTime.now()),
+    "completedPrayers": "${dailyPrayerCompleted}/5",
+    "completedPrayersList": dailyPrayers
+  };
 
   @override
   void onInit() {
     super.onInit();
+
+    scrollController = ScrollController();
+    historySectionKey = GlobalKey();
+
+    previousPrayerDetailsList = box.get("previousPrayerDetailsList", defaultValue: []);
+
+    dailyPrayerCompleted.value = box.get("dailyPrayerCompleted", defaultValue: 0);
+    allLogComplete.value = box.get("allLogComplete", defaultValue: false);
+    dailyPrayers = box.get("dailyPrayersList", defaultValue: []);
+
+    afterLoggingDailyPrayers();
+
 
     controller = AnimationController(
       vsync: this,
@@ -71,16 +106,33 @@ class DailyController extends GetxController with GetSingleTickerProviderStateMi
   }
 
 
-
-  @override
-  void onReady() {
-    super.onReady();
+  void afterLoggingDailyPrayers(){
+    if(allLogComplete.value){
+      box.put("dailyPrayerCompleted", 0);
+      dailyPrayerCompleted.value = 0;
+    }
   }
 
-  @override
-  void onClose() {
-    super.onClose();
+
+  void reLog() {
+    box.clear();
+    dailyPrayerCompleted.value = 0;
+    allLogComplete.value = false;
+    dailyPrayers.clear();
   }
+
+
+  String formattedDate(DateTime date){
+    final dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    String day = dayNames[date.weekday - 1]; // weekday is 1-7
+    String month = monthNames[date.month - 1]; // month is 1-12
+
+    return '$day, $month ${date.day}';
+  }
+
 
   @override
   void dispose() {

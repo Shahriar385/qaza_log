@@ -1,67 +1,52 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive/hive.dart';
 import '../modules/qaza/models/qaza_namaz_hive_model.dart';
 
 class SyncWithFirebase {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final Box qazaBox = Hive.box('qaza_box');
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
-  // Upload Hive data to Firestore
-  Future<void> uploadToFirestore() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      print("No user logged in");
-      return;
-    }
-
-    final qazaData = qazaBox.get('qaza_box') as QazaNamazHiveModel?;
-    if (qazaData == null) {
-      print("No data to upload");
-      return;
-    }
-
+  Future<List<QazaNamazHiveModel>> getQazaDataFromHive() async {
     try {
-      await _firestore
-          .collection('qaza_prayers')
-          .doc(user.uid)
-          .set(qazaData.toMap());
-
-      print("Data uploaded successfully");
+      var box = Hive.box<QazaNamazHiveModel>('qaza_box');
+      return box.values.toList();
     } catch (e) {
-      print("Upload error: $e");
+      return [];
     }
   }
 
-  // Download data from Firestore to Hive
-  Future<void> downloadFromFirestore() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
+  Future<List> getDailyPrayerDataFromHive() async {
     try {
-      final snapshot = await _firestore
-          .collection('qaza_prayers')
-          .doc(user.uid)
-          .get();
+      var box = Hive.box('daily_box');
+      return box.get("previousPrayerDetailsList");
+    } catch (e) {
+      return [];
+    }
+  }
 
-      if (snapshot.exists) {
-        final data = snapshot.data();
-        if (data != null) {
-          final qazaData = QazaNamazHiveModel.fromMap(data);
-          qazaBox.put('qaza_box', qazaData);
-          print("Data downloaded successfully");
-        }
-      } else {
-        print("No data found in cloud");
+  Future<void> uploadToFirestore(uid) async {
+    List<QazaNamazHiveModel> qazaNamazData = await getQazaDataFromHive();
+    List dailyPrayerData = await getDailyPrayerDataFromHive();
+
+    if (qazaNamazData.isEmpty) return;
+    if (dailyPrayerData.isEmpty) return;
+
+    for (var item in qazaNamazData) {
+      try {
+        await firestore.collection("qaza_prayers").doc(uid).set(item.toMap());
+        print("Uid: $uid");
+      } catch (e) {
+        print("Error uploading to Firestore: $e");
       }
-    } catch (e) {
-      print("Download error: $e");
     }
-  }
 
-  // Sync both ways
-  Future<void> syncData() async {
-    await uploadToFirestore();
-    await downloadFromFirestore();
+    try {
+      await firestore.collection("daily_prayers").doc(uid).set({
+        'dailyPrayers': dailyPrayerData,
+      });
+      print("Uid: $uid");
+    } catch (e) {
+      print("Error uploading to Firestore: $e");
+    }
+
   }
 }

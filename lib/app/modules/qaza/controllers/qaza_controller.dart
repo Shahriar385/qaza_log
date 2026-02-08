@@ -1,4 +1,5 @@
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
@@ -18,6 +19,9 @@ class QazaController extends GetxController {
   RxDouble remainingAsrPrayers = 0.0.obs;
   RxDouble remainingMaghribPrayers = 0.0.obs;
   RxDouble remainingIshaPrayers = 0.0.obs;
+  RxDouble totalRemainingPrayers = 0.0.obs;
+
+
 
 
   /// These is for displaying the total prayers (all together fajr, dhuhr, asr, maghrib, isha) ///
@@ -38,25 +42,17 @@ class QazaController extends GetxController {
 
   /* These is for saving the data into hive. We are using QazaNamazHiveModel for this hive box.  */
   late Box<QazaNamazHiveModel> qazaBox;
-  late Box userBox;
 
 
 
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
 
     /// on init we are loading the saved data from local database ///
     qazaBox = Hive.box<QazaNamazHiveModel>('qaza_box');
-    userBox = Hive.box('user_details');
 
-    final isLoggedIn = userBox.get('isLoggedIn');
-
-
-    if(isLoggedIn){
-      loadSavedDataFromLocal();
-      return;
-    }
+    loadSavedDataFromLocal();
 
   }
 
@@ -83,11 +79,16 @@ class QazaController extends GetxController {
 
     totalQazaNamaz = totalQazaDays * 5;
 
+
     totalFajrPrayers = totalQazaNamaz / 5;
     totalDhuhrPrayers = totalQazaNamaz / 5;
     totalAsrPrayers = totalQazaNamaz / 5;
     totalMaghribPrayers = totalQazaNamaz / 5;
     totalIshaPrayers = totalQazaNamaz / 5;
+
+    if(totalQazaNamaz == 0 || totalFajrPrayers == 0 || totalDhuhrPrayers == 0 || totalAsrPrayers == 0 || totalMaghribPrayers == 0 || totalIshaPrayers == 0){
+      return;
+    }
 
     qazaCalculated.value = true;
   }
@@ -116,18 +117,23 @@ class QazaController extends GetxController {
   void prayedOneQaza(prayerName){
     switch(prayerName){
       case "Fajr":
+        if(leftPrayer(prayerName) == 0) return;
         remainingFajrPrayers.value--;
         break;
       case "Dhuhr":
+        if(leftPrayer(prayerName) == 0) return;
         remainingDhuhrPrayers.value--;
         break;
       case "Asr":
+        if(leftPrayer(prayerName) == 0) return;
         remainingAsrPrayers.value--;
         break;
       case "Maghrib":
+        if(leftPrayer(prayerName) == 0) return;
         remainingMaghribPrayers.value--;
         break;
       case "Isha":
+        if(leftPrayer(prayerName) == 0) return;
         remainingIshaPrayers.value--;
         break;
     }
@@ -202,6 +208,24 @@ class QazaController extends GetxController {
   }
 
 
+  double leftPrayer(prayerName){
+    switch(prayerName){
+      case "Fajr":
+        return remainingFajrPrayers.value;
+      case "Dhuhr":
+        return remainingDhuhrPrayers.value;
+      case "Asr":
+        return remainingAsrPrayers.value;
+      case "Maghrib":
+        return remainingMaghribPrayers.value;
+      case "Isha":
+        return remainingIshaPrayers.value;
+      default:
+        return 0.0;
+    }
+  }
+
+
 
   /// This method is for loading the saved data from local database ///
   void loadSavedDataFromLocal(){
@@ -222,6 +246,7 @@ class QazaController extends GetxController {
         totalMaghribPrayers = savedData.totalMaghribPrayers;
         totalIshaPrayers = savedData.totalIshaPrayers;
         qazaCalculated.value = savedData.qazaCalculated;
+
       }
     }
   }
@@ -250,4 +275,31 @@ class QazaController extends GetxController {
     qazaBox.put('qaza_box', qazaData);  // putting that model inside hive box
 
   }
+
+
+  bool isCompleted(prayer){
+    if(prayer == "Fajr"){
+      return remainingFajrPrayers.value == 0;
+    }else if(prayer == "Dhuhr"){
+      return remainingDhuhrPrayers.value == 0;
+    }else if(prayer == "Asr"){
+      return remainingAsrPrayers.value == 0;
+    }else if(prayer == "Maghrib"){
+      return remainingMaghribPrayers.value == 0;
+    }else if(prayer == "Isha"){
+      return remainingIshaPrayers.value == 0;
+    }
+
+    return false;
+  }
+
+  bool isAllCompleted(){
+    if(remainingFajrPrayers.value == 0 && remainingDhuhrPrayers.value == 0 && remainingAsrPrayers.value == 0 && remainingMaghribPrayers.value == 0 && remainingIshaPrayers.value == 0){
+      return true;
+    }
+    return false;
+  }
+
+
 }
+

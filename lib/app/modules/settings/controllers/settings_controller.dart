@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
-
-import '../../auth/controllers/firebase_auth.dart';
+import 'package:qaza_log/app/modules/auth/controllers/firebase_auth.dart';
 import '../../qaza/models/qaza_namaz_hive_model.dart';
 
 class SettingsController extends GetxController {
@@ -13,19 +12,38 @@ class SettingsController extends GetxController {
   final Box lastSyncedBox = Hive.box('last_synced');
   final Box user_details = Hive.box('user_details');
   final Box qaza_box = Hive.box<QazaNamazHiveModel>('qaza_box');
+  final Box daily_box = Hive.box('daily_box');
 
 
-  // Getting Login info from Hive
-  late bool isLoggedIn = lastSyncedBox.get('isLoggedIn');
+  late final user_details_data = user_details.get('user_details');
+  late String uid = "";
+  late String displayName = "";
+  late String email = "";
+  late String photoURL = "";
+
+
+  late bool isLoggedIn = false;
+
 
 
   @override
   void onInit() {
     super.onInit();
+
     // Read from Hive and convert string to DateTime
     String? savedTime = lastSyncedBox.get('last_sync');
     if (savedTime != null && savedTime.isNotEmpty) {
       lastSyncTime.value = DateTime.tryParse(savedTime);
+    }
+
+    if(user_details_data != null && user_details_data["uid"] != null){
+      uid = user_details_data['uid'];
+      displayName = user_details_data['displayName'];
+      email = user_details_data['email'];
+      photoURL = user_details_data['photoUrl'];
+
+      // Getting Login info from Hive
+      isLoggedIn = user_details.get('isLoggedIn');
     }
   }
 
@@ -55,10 +73,12 @@ class SettingsController extends GetxController {
     lastSyncedBox.clear();
     qaza_box.clear();
     user_details.clear();
+    daily_box.clear();
     isLoggedIn = false;
-    lastSyncedBox.put("isLoggedIn", false);
+    user_details.put("isLoggedIn", false);
+    user_details.put("first_login", true);
     lastSyncTime.value = null;
-    await Future.delayed(Duration(seconds: 2));
+    await GoogleFirebaseAuth().signOut();
     Get.offAllNamed('/auth');
   }
 }

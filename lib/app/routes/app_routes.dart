@@ -9,6 +9,7 @@ abstract class Routes {
   static const QAZA = _Paths.QAZA;
   static const SETTINGS = _Paths.SETTINGS;
   static const AUTH = _Paths.AUTH;
+  static const PROFILE = _Paths.PROFILE;
 }
 
 abstract class _Paths {
@@ -19,4 +20,5 @@ abstract class _Paths {
   static const QAZA = '/qaza';
   static const SETTINGS = '/settings';
   static const AUTH = '/auth';
+  static const PROFILE = '/profile';
 }

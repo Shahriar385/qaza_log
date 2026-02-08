@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:qaza_log/app/theme/app_colors.dart';
+import '../../../routes/app_pages.dart';
 import '../controllers/launcher_controller.dart';
-import 'custom_bottom_nav_view.dart';
+import '../../../utilities/custom_bottom_nav_view.dart';
 
 class LauncherView extends GetView<LauncherController> {
   const LauncherView({super.key});
@@ -12,6 +13,9 @@ class LauncherView extends GetView<LauncherController> {
   Widget build(BuildContext context) {
 
     LauncherController controller = Get.put(LauncherController());
+
+
+
 
     return Scaffold(
       appBar: AppBar(
@@ -25,6 +29,7 @@ class LauncherView extends GetView<LauncherController> {
               style: GoogleFonts.inter(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
+                color: AppColors.slate900
               ),
             ),
 
@@ -43,17 +48,14 @@ class LauncherView extends GetView<LauncherController> {
             padding: const EdgeInsets.only(right: 12),
             child: InkWell(
               onTap: (){
-                Get.toNamed("/auth");
+                if(controller.isLoggedIn){
+                  Get.toNamed(Routes.SETTINGS);
+                }else{
+                  Get.toNamed(Routes.AUTH);
+                }
+
               },
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(100),
-                    color: AppColors.emerald500.withOpacity(0.3)
-                ),
-                child: Icon(Icons.person, color: AppColors.emerald500, size: 32,),
-              ),
+              child: Icon(Icons.settings, color: AppColors.slate900, size: 30,),
             ),
           )
         ],

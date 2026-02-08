@@ -8,6 +8,8 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/launcher/bindings/launcher_binding.dart';
 import '../modules/launcher/views/launcher_view.dart';
+import '../modules/profile/bindings/profile_binding.dart';
+import '../modules/profile/views/profile_view.dart';
 import '../modules/qaza/bindings/qaza_binding.dart';
 import '../modules/qaza/views/qaza_view.dart';
 import '../modules/settings/bindings/settings_binding.dart';
@@ -50,6 +52,11 @@ class AppPages {
       name: _Paths.AUTH,
       page: () => const AuthView(),
       binding: AuthBinding(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE,
+      page: () => const ProfileView(),
+      binding: ProfileBinding(),
     ),
   ];
 }

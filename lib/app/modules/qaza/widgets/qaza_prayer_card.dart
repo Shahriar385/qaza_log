@@ -148,6 +148,14 @@ class QazaPrayerCard extends StatelessWidget{
                           controller.prayedOneQaza(prayerName);
                           HapticFeedback.lightImpact();
                           controller.saveDataIntoLocal();
+                          if(controller.isCompleted(prayerName)){
+                            if(controller.isAllCompleted()){
+                              Get.dialog(CustomDialog(context, controller));
+                              return;
+                            } else{
+                              Get.dialog(CustomDialog(context, controller));
+                            }
+                          }
                         },
                         icon: Icon(LucideIcons.plus, color: AppColors.whiteColor, size: 22)
                     ),
@@ -204,4 +212,150 @@ class QazaPrayerCard extends StatelessWidget{
       ),
     );
   }
+
+
+
+
+
+
+  Widget CustomDialog(context, controller){
+    return Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Stack(
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: MediaQuery.of(context).size.width * 0.8,
+            padding: EdgeInsets.all(25),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+
+                SizedBox(height: 50,),
+
+                Text(
+                  "Ma Sha Allah!",
+                  style: GoogleFonts.inter(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                SizedBox(height: 15,),
+
+
+                Text(
+                    "You have completed your all ${controller.isAllCompleted()?"the": prayerName} Qaza prayers. This is a tremendous spiritual achievement.",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: AppColors.grey500
+                    )
+                ),
+
+                SizedBox(height: 20,),
+
+
+
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.emerald500.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+                    child: Column(
+                      children: [
+                        Text(
+                            '"Success is only by the help of Allah."',
+                            style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryColor,
+                            ),
+                          textAlign: TextAlign.center,
+                        ),
+
+                        SizedBox(height: 5,),
+
+                        Text(
+                            "ALHAMDULILLAH",
+                            style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: AppColors.emerald500,
+                                letterSpacing: 1,
+                              fontWeight: FontWeight.bold
+                            )
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+
+
+                SizedBox(height: 25,),
+
+
+
+                SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.7,
+                  height: 55,
+                  child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.blackColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      onPressed: (){
+
+                      },
+                      child: Text(
+                          "May Allah Accept",
+                          style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.whiteColor
+                          )
+                      )
+                  ),
+                ),
+
+                SizedBox(height: 15,),
+
+
+              ],
+            ),
+          ),
+          Positioned(
+              top: -MediaQuery.of(context).size.height * 0.07,
+              child: Container(
+                padding: EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor.withOpacity(0.3),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 1,
+                      spreadRadius: 1,
+                    )
+                  ]
+                ),
+                child: Icon(LucideIcons.trophy, color: AppColors.ishaColor, size: 75),
+              )
+          )
+        ],
+      ),
+    );
+  }
+
+
+
+
+
 }

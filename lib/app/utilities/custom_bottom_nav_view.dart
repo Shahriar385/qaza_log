@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
 class CustomBottomNav extends StatefulWidget {
   final int currentIndex;
@@ -69,9 +69,9 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
           ),
           _buildNavItem(
             index: 3,
-            icon: Icons.settings_outlined,
-            activeIcon: Icons.settings,
-            label: 'Settings',
+            icon: Icons.person_4_outlined,
+            activeIcon: Icons.person_4,
+            label: 'Profile',
           ),
         ],
       ),

@@ -44,47 +44,31 @@ class AuthController extends GetxController {
     }
   }
 
-  // Fetching the data from cloud
-  Future<void> fetchUserQazaNamazData(String uid) async {
-    try {
-      DocumentSnapshot snapshot = await FirebaseFirestore.instance
-          .collection('qaza_prayers')
-          .doc(uid)
-          .get();
-
-      if (snapshot.exists) {
-        final data = snapshot.data() as Map<String, dynamic>; // Converting the snapshot into Map
-        qaza_box.put('qaza_box', QazaNamazHiveModel.fromMap(data));
-      } else {
-        print("Document does not exist");
-      }
-    } catch (e) {
-      print("Error fetching document: $e");
-    }
-  }
 
   void signInSuccessful(){
 
     // This checks if user is logged in or not
     _auth.authStateChanges().listen((user) {
       if (user != null) {
-        // When user logs in, first we clear all the boxes
-        qaza_box.clear();
-        user_details.clear();
-        last_synced.clear();
+        // // When user logs in, first we clear all the boxes
+        // qaza_box.clear();
+        // user_details.clear();
+        // last_synced.clear();
+
         // Storing the user data into Map which i get after user logs in
-        userDetailsMap['uid'] = user.uid;
-        userDetailsMap['email'] = user.email;
-        userDetailsMap['displayName'] = user.displayName;
-        userDetailsMap['photoUrl'] = user.photoURL;
+        userDetailsMap['uid'] = user.uid.toString();
+        userDetailsMap['email'] = user.email.toString();
+        userDetailsMap['displayName'] = user.displayName.toString();
+        userDetailsMap['photoUrl'] = user.photoURL.toString();
+        Get.snackbar(userDetailsMap["uid"], userDetailsMap["email"]);
         // Storing the user data into Hive
         user_details.put('isLoggedIn', true);
         user_details.put('user_details', userDetailsMap);
         // Storing the data into cloud, that i received after user logs in
         storeUserDataIntoCloud(); // Storing the data as a map
-        // Fetching the data from cloud and storing it into Hive Model
-        fetchUserQazaNamazData(user.uid);
+
         // After user successfully logs in, navigating to the launcher page
+        user_details.put("first_login", true);
         Get.offAllNamed('/launcher');
         Get.snackbar(user.displayName.toString(), "Logged in successfully"); // Successful message
       } else {

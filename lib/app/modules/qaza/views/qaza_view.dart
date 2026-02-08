@@ -2,8 +2,9 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hive/hive.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:qaza_log/app/modules/qaza/views/qaza_prayer_card.dart';
+import 'package:qaza_log/app/modules/qaza/widgets/qaza_prayer_card.dart';
 import 'package:qaza_log/app/theme/app_colors.dart';
 import '../controllers/qaza_controller.dart';
 
@@ -195,8 +196,8 @@ class QazaView extends GetView<QazaController> {
         QazaPrayerCard(
           prayerIcon: Icon(LucideIcons.sunrise, color: AppColors.fajrColor, size: 20,),
           prayerName: "Fajr",
-          remainingQazaPrayers: controller.remainingFajrPrayers.toInt(),
-          totalQazaPrayers: controller.totalFajrPrayers.toInt(),
+          remainingQazaPrayers: safeToInt(controller.remainingFajrPrayers.value),
+          totalQazaPrayers: safeToInt(controller.totalFajrPrayers),
           progressColor: AppColors.fajrColor,
         ),
 
@@ -207,8 +208,8 @@ class QazaView extends GetView<QazaController> {
         QazaPrayerCard(
           prayerIcon: Icon(LucideIcons.sun, color: AppColors.dhuhrColor, size: 20,),
           prayerName: "Dhuhr",
-          remainingQazaPrayers: controller.remainingDhuhrPrayers.toInt(),
-          totalQazaPrayers: controller.totalDhuhrPrayers.toInt(),
+          remainingQazaPrayers: safeToInt(controller.remainingDhuhrPrayers.value),
+          totalQazaPrayers: safeToInt(controller.totalDhuhrPrayers),
           progressColor: AppColors.dhuhrColor,
         ),
 
@@ -219,8 +220,8 @@ class QazaView extends GetView<QazaController> {
         QazaPrayerCard(
           prayerIcon: Icon(LucideIcons.sunDim, color: AppColors.asrColor, size: 20,),
           prayerName: "Asr",
-          remainingQazaPrayers: controller.remainingAsrPrayers.toInt(),
-          totalQazaPrayers: controller.totalAsrPrayers.toInt(),
+          remainingQazaPrayers: safeToInt(controller.remainingAsrPrayers.value),
+          totalQazaPrayers: safeToInt(controller.totalAsrPrayers),
           progressColor: AppColors.asrColor,
         ),
 
@@ -231,8 +232,8 @@ class QazaView extends GetView<QazaController> {
         QazaPrayerCard(
           prayerIcon: Icon(LucideIcons.sunset, color: AppColors.maghribColor, size: 20,),
           prayerName: "Maghrib",
-          remainingQazaPrayers: controller.remainingMaghribPrayers.toInt(),
-          totalQazaPrayers: controller.totalMaghribPrayers.toInt(),
+          remainingQazaPrayers: safeToInt(controller.remainingMaghribPrayers.value),
+          totalQazaPrayers: safeToInt(controller.totalMaghribPrayers),
           progressColor: AppColors.maghribColor,
         ),
 
@@ -243,8 +244,8 @@ class QazaView extends GetView<QazaController> {
         QazaPrayerCard(
           prayerIcon: Icon(LucideIcons.moon, color: AppColors.ishaColor, size: 20,),
           prayerName: "Isha",
-          remainingQazaPrayers: controller.remainingIshaPrayers.toInt(),
-          totalQazaPrayers: controller.totalIshaPrayers.toInt(),
+          remainingQazaPrayers: safeToInt(controller.remainingIshaPrayers.value),
+          totalQazaPrayers: safeToInt(controller.totalIshaPrayers),
           progressColor: AppColors.ishaColor,
         ),
 
@@ -498,4 +499,15 @@ class QazaView extends GetView<QazaController> {
     );
 
   }
+
+
+
+
+  int safeToInt(double value) {
+    if (value.isNaN || value.isInfinite || value == null) {
+      return 0;
+    }
+    return value.toInt();
+  }
+  
 }

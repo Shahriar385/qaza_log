@@ -8,7 +8,7 @@ class AppColors {
   static final Color backgroundColor = Color(0xFFf7fafc);
 
   //Primary & Action Colors
-  static Color primaryColor = Color(0xFF059669);
+  static Color  primaryColor = Color(0xFF059669);
   static Color emerald500 = Color(0xFF10b981);
   static Color emerald100 = Color(0xFFd1fae5);
   static Color emerald50 = Color(0xFFecfdf5);
