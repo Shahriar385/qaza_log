@@ -13,9 +13,11 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -32,7 +34,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        multiDexEnabled = true // Removed semicolon, added equals sign
+        multiDexEnabled = true
     }
 
     buildTypes {
@@ -50,9 +52,12 @@ dependencies {
     implementation("com.google.firebase:firebase-auth") // Double quotes, no semicolon
     implementation("com.google.android.gms:play-services-auth:20.7.0") // Double quotes, no semicolon
     implementation("com.google.firebase:firebase-analytics") // Double quotes, no semicolon
+    implementation("com.google.firebase:firebase-messaging:23.0.0")
 
     // Add multidex support if not already included
     implementation("androidx.multidex:multidex:2.0.1")
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

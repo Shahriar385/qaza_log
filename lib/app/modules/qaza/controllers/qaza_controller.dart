@@ -42,17 +42,27 @@ class QazaController extends GetxController {
 
   /* These is for saving the data into hive. We are using QazaNamazHiveModel for this hive box.  */
   late Box<QazaNamazHiveModel> qazaBox;
+  late Box user_box;
+
+
+  RxInt remainingPrayers = 0.obs;
+  RxInt completed = 0.obs;
+  RxDouble percent = 0.0.obs;
 
 
 
   @override
   void onInit() async {
     super.onInit();
-
     /// on init we are loading the saved data from local database ///
     qazaBox = Hive.box<QazaNamazHiveModel>('qaza_box');
 
     loadSavedDataFromLocal();
+
+    user_box = Hive.box("user_details");
+    String mileStone = currentMilestone();
+    user_box.put("currentMilestone", mileStone);
+    print("USERBOX: ${user_box.get("currentMilestone")}");
 
   }
 
@@ -70,9 +80,10 @@ class QazaController extends GetxController {
 
   /// These method is for calculating all waqt qaza namaz ///
   void calculateTotalQazaNamaz(){
+    print("inside calculateTotalQazaNamaz");
     double age = double.parse(ageController.text);
     double pubertyAge = double.parse(pubertyAgeController.text);
-    int prayer = int.parse(prayerController.text);
+    double prayer = double.parse(prayerController.text);
 
     double totalQazaYears = age - pubertyAge - prayer;
     double totalQazaDays = totalQazaYears * 365;
@@ -80,23 +91,41 @@ class QazaController extends GetxController {
     totalQazaNamaz = totalQazaDays * 5;
 
 
-    totalFajrPrayers = totalQazaNamaz / 5;
-    totalDhuhrPrayers = totalQazaNamaz / 5;
-    totalAsrPrayers = totalQazaNamaz / 5;
-    totalMaghribPrayers = totalQazaNamaz / 5;
-    totalIshaPrayers = totalQazaNamaz / 5;
+    totalFajrPrayers = totalDhuhrPrayers = totalAsrPrayers = totalMaghribPrayers = totalIshaPrayers = totalQazaNamaz / 5;
+    remainingFajrPrayers.value = totalFajrPrayers;
+    remainingDhuhrPrayers.value = totalDhuhrPrayers;
+    remainingAsrPrayers.value = totalAsrPrayers;
+    remainingMaghribPrayers.value = totalMaghribPrayers;
+    remainingIshaPrayers.value = totalIshaPrayers;
 
-    if(totalQazaNamaz == 0 || totalFajrPrayers == 0 || totalDhuhrPrayers == 0 || totalAsrPrayers == 0 || totalMaghribPrayers == 0 || totalIshaPrayers == 0){
-      return;
-    }
 
     qazaCalculated.value = true;
+
+    saveDataIntoLocal();
+
+
+
+
   }
 
 
 
   /// This method is for validating the qaza calculation form ///
   bool validateQazaCalculationForm(){
+
+    var age = double.parse(ageController.text);
+    var pubertyAge = double.parse(pubertyAgeController.text);
+    var prayer = double.parse(prayerController.text);
+
+    var totalQazaYears = age - pubertyAge - prayer;
+
+
+    if(age <= 12 || age < 1 || age > 100 || age < pubertyAge || pubertyAge < 10 || prayer > age || totalQazaYears < 1){
+      Get.snackbar("Error", "Please enter valid age and prayer information");
+      return false;
+    }
+
+
     if(ageController.text.isEmpty){
       Get.snackbar("Error", "Please enter your current age");
       return false;
@@ -229,25 +258,27 @@ class QazaController extends GetxController {
 
   /// This method is for loading the saved data from local database ///
   void loadSavedDataFromLocal(){
+    print("Inside method");
     // Load saved data if exists
-    if (qazaBox.isNotEmpty) {
-      final savedData = qazaBox.get('qaza_box'); // single entry
-      if (savedData != null) {
-        remainingFajrPrayers.value = savedData.remainingFajrPrayers;
-        remainingDhuhrPrayers.value = savedData.remainingDhuhrPrayers;
-        remainingAsrPrayers.value = savedData.remainingAsrPrayers;
-        remainingMaghribPrayers.value = savedData.remainingMaghribPrayers;
-        remainingIshaPrayers.value = savedData.remainingIshaPrayers;
+    final savedData = qazaBox.get('qaza_box'); // single entry
+    if (savedData != null) {
+      print("iNSIDE sECOND iF");
+      remainingFajrPrayers.value = savedData.remainingFajrPrayers;
+      remainingDhuhrPrayers.value = savedData.remainingDhuhrPrayers;
+      remainingAsrPrayers.value = savedData.remainingAsrPrayers;
+      remainingMaghribPrayers.value = savedData.remainingMaghribPrayers;
+      remainingIshaPrayers.value = savedData.remainingIshaPrayers;
 
-        totalQazaNamaz = savedData.totalQazaNamaz;
-        totalFajrPrayers = savedData.totalFajrPrayers;
-        totalDhuhrPrayers = savedData.totalDhuhrPrayers;
-        totalAsrPrayers = savedData.totalAsrPrayers;
-        totalMaghribPrayers = savedData.totalMaghribPrayers;
-        totalIshaPrayers = savedData.totalIshaPrayers;
-        qazaCalculated.value = savedData.qazaCalculated;
+      totalQazaNamaz = savedData.totalQazaNamaz;
+      totalFajrPrayers = savedData.totalFajrPrayers;
+      totalDhuhrPrayers = savedData.totalDhuhrPrayers;
+      totalAsrPrayers = savedData.totalAsrPrayers;
+      totalMaghribPrayers = savedData.totalMaghribPrayers;
+      totalIshaPrayers = savedData.totalIshaPrayers;
+      qazaCalculated.value = savedData.qazaCalculated;
 
-      }
+      print("Loaded data from local database");
+
     }
   }
 
@@ -255,6 +286,7 @@ class QazaController extends GetxController {
 
   /// This method is for saving the data into local database ///
   void saveDataIntoLocal (){
+    print("🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢Inside Save Method🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢");
     // Save current state to Hive
     final qazaData = QazaNamazHiveModel(  // using model to save data
       remainingFajrPrayers: remainingFajrPrayers.value,
@@ -300,6 +332,95 @@ class QazaController extends GetxController {
     return false;
   }
 
+  String currentMilestone() {
+    int remainingPrayers = (remainingFajrPrayers.value + remainingDhuhrPrayers.value + remainingAsrPrayers.value + remainingMaghribPrayers.value + remainingIshaPrayers.value).toInt();
+    int completed = (totalQazaNamaz - remainingPrayers).toInt();
+    double percent = (completed / totalQazaNamaz) * 100;
+
+    print("PRAYERS: ${percentage.toString()}");
+
+    if (percent >= 100) {
+      return "🎉 Congratulations! You've earned the 'Al-Kamil' badge!";
+    }
+    else if (percent >= 90 && percent < 100) {
+      int needed = ((totalQazaNamaz * 1) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+
+    }
+    else if (percent >= 75 && percent < 90) {
+      int needed = ((totalQazaNamaz * 0.90) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+
+    }
+    else if (percent >= 60 && percent < 75) {
+      int needed = ((totalQazaNamaz * 0.75) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+    }
+    else if (percent >= 50 && percent < 60) {
+      int needed = ((totalQazaNamaz * 0.60) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+    }
+    else if (percent >= 40 && percent < 50) {
+      int needed = ((totalQazaNamaz * 0.50) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+
+    }
+    else if (percent >= 30 && percent < 40) {
+      int needed = ((totalQazaNamaz * 0.40) - completed).ceil();
+      print("NEEDED: ${needed.toString()}");
+      return "$needed more Qaza to unlock ";
+
+    }
+    else if (percent >= 20 && percent < 30) {
+      int needed = ((totalQazaNamaz * 0.30) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+
+    }
+    else if (percent >= 10 && percent < 20) {
+      int needed = ((totalQazaNamaz * 0.20) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+
+    }
+    else {
+      int needed = ((totalQazaNamaz * 0.10) - completed).ceil();
+      return "$needed more Qaza to unlock ";
+    }
+  }
+
+
+
+  double percentage(){
+    int remainingPrayers = (remainingFajrPrayers.value + remainingDhuhrPrayers.value + remainingAsrPrayers.value + remainingMaghribPrayers.value + remainingIshaPrayers.value).toInt();
+    int completed = (totalQazaNamaz - remainingPrayers).toInt();
+    double percent = (completed / totalQazaNamaz) * 100;
+    return percent;
+  }
+
+
+  String currentBadge(){
+
+    if(percentage() >= 100){
+      return "Al-Kamil";
+    }else if(percentage() >= 90){
+      return "Guardian of Salah";
+    }else if(percentage() >= 75){
+      return "Sajdah Champion";
+    }else if(percentage() >= 60){
+      return "Prayer Reviver";
+    }else if(percentage() >= 50){
+      return "Disciplined";
+    } else if(percentage() >= 40){
+      return "Committed";
+    } else if(percentage() >= 30){
+      return "Devoted";
+    } else if(percentage() >= 20){
+      return "Consistent";
+    } else if(percentage() >= 10){
+      return "Beginner";
+    } else {
+      return "Seeker";
+    }
+  }
 
 }
 

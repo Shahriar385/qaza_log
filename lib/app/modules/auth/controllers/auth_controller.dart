@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 import 'package:qaza_log/app/modules/qaza/models/qaza_namaz_hive_model.dart';
+import 'package:qaza_log/app/services/notification_service.dart';
 import 'firebase_auth.dart';
 
 class AuthController extends GetxController {
@@ -50,27 +51,27 @@ class AuthController extends GetxController {
     // This checks if user is logged in or not
     _auth.authStateChanges().listen((user) {
       if (user != null) {
-        // // When user logs in, first we clear all the boxes
-        // qaza_box.clear();
-        // user_details.clear();
-        // last_synced.clear();
-
         // Storing the user data into Map which i get after user logs in
         userDetailsMap['uid'] = user.uid.toString();
         userDetailsMap['email'] = user.email.toString();
         userDetailsMap['displayName'] = user.displayName.toString();
         userDetailsMap['photoUrl'] = user.photoURL.toString();
-        Get.snackbar(userDetailsMap["uid"], userDetailsMap["email"]);
         // Storing the user data into Hive
         user_details.put('isLoggedIn', true);
         user_details.put('user_details', userDetailsMap);
         // Storing the data into cloud, that i received after user logs in
         storeUserDataIntoCloud(); // Storing the data as a map
-
+        
+        NotificationService().showNotification(
+          id: 0,
+          title: "Login Successful",
+          body: "${user.displayName} Welcome To Qaza Log",
+          payload: "/home"
+        );
+        
         // After user successfully logs in, navigating to the launcher page
         user_details.put("first_login", true);
         Get.offAllNamed('/launcher');
-        Get.snackbar(user.displayName.toString(), "Logged in successfully"); // Successful message
       } else {
       }
     });

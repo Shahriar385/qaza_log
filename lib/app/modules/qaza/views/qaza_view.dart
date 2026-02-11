@@ -1,11 +1,14 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:qaza_log/app/modules/qaza/widgets/qaza_prayer_card.dart';
 import 'package:qaza_log/app/theme/app_colors.dart';
+import 'package:qaza_log/app/theme/theme_controller.dart';
+import 'package:qaza_log/app/utilities/custom_text_input_field.dart';
 import '../controllers/qaza_controller.dart';
 
 
@@ -15,18 +18,19 @@ class QazaView extends GetView<QazaController> {
   @override
   Widget build(BuildContext context) {
 
-
     QazaController controller = Get.put(QazaController());
+    ThemeController themeController = Get.put(ThemeController());
+    controller.loadSavedDataFromLocal();
 
     return Scaffold(
-        backgroundColor: AppColors.backgroundColor,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         body: SingleChildScrollView(
           child: Padding(
               padding: const EdgeInsets.only(left: 20, right: 20, top: 10),
               child:Obx((){
                 return  controller.qazaCalculated.value
-                    ? AfterQazaCalculation(context)
-                    : BeforeQazaCalculation(context);
+                    ? AfterQazaCalculation(context, themeController)
+                    : BeforeQazaCalculation(context, themeController);
               })
           ),
         )
@@ -35,7 +39,7 @@ class QazaView extends GetView<QazaController> {
 
 
   /// Before calculating the qaza namaz
-  Column BeforeQazaCalculation(context){
+  Column BeforeQazaCalculation(context, themeController){
     return Column(
       children: [
 
@@ -47,6 +51,10 @@ class QazaView extends GetView<QazaController> {
               style: GoogleFonts.inter(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
+                color: themeController.isDark.value
+                    ? AppColors.grey100
+                    : AppColors.darkOnBackgroundColor,
+
               ),
             ),
             Spacer(),
@@ -69,7 +77,7 @@ class QazaView extends GetView<QazaController> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 30),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: Theme.of(context).colorScheme.onSurface,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Column(  // Main content
@@ -81,7 +89,9 @@ class QazaView extends GetView<QazaController> {
                     style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.blackColor
+                        color: themeController.isDark.value
+                            ? AppColors.grey100
+                            : AppColors.darkOnBackgroundColor
                     )
                 ),
 
@@ -101,7 +111,7 @@ class QazaView extends GetView<QazaController> {
 
                 InkWell(
                   onTap: (){
-                    QazaCalculateDialog(context);
+                    QazaCalculateDialog(context, themeController);
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -142,7 +152,7 @@ class QazaView extends GetView<QazaController> {
 
 
   /// After calculating the qaza namaz
-  Column AfterQazaCalculation(context) {
+  Column AfterQazaCalculation(context, themeController) {
     return Column(
       children: [
 
@@ -155,6 +165,10 @@ class QazaView extends GetView<QazaController> {
               style: GoogleFonts.inter(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
+                color: themeController.isDark.value
+                    ? AppColors.grey100
+                    : AppColors.darkOnBackgroundColor,
+
               ),
             ),
 
@@ -162,7 +176,7 @@ class QazaView extends GetView<QazaController> {
 
             InkWell(     // Reset Button
               onTap: (){
-                QazaCalculateDialog(context);
+                QazaCalculateDialog(context, themeController);
               },
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -261,10 +275,10 @@ class QazaView extends GetView<QazaController> {
 
 
   /// UI - Qaza Calculate Dialog
-  void QazaCalculateDialog(context) {
+  void QazaCalculateDialog(context, themeController) {
     Get.dialog(
       Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.onSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -282,6 +296,9 @@ class QazaView extends GetView<QazaController> {
                       style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: themeController.isDark.value
+                            ? AppColors.grey100
+                            : AppColors.darkOnBackgroundColor
                       ),
                     ),
                     Spacer(),
@@ -309,28 +326,15 @@ class QazaView extends GetView<QazaController> {
                 TextFormField(
                   controller: controller.ageController,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: "Enter your age",
-                    filled: true,
-                    fillColor: AppColors.grey50,
-                    hintStyle: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: AppColors.grey500
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.emerald500, width: 2),
-                    ),
-                    hoverColor: AppColors.grey100,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.grey200),
-                    ),
-                  ),
+                  decoration: CustomTextInputDecoration("Enter your age", themeController),
                   textInputAction: TextInputAction.next,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: themeController.isDark.value
+                        ? AppColors.grey100
+                        : AppColors.darkOnBackgroundColor,
+
+                  ),
                 ),
 
                 const SizedBox(height: 12),
@@ -348,32 +352,16 @@ class QazaView extends GetView<QazaController> {
                 TextFormField(
                   controller: controller.pubertyAgeController,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: "Puberty age",
-                    filled: true,
-                    fillColor: AppColors.grey50,
-                    hintStyle: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: AppColors.grey500
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.emerald500, width: 2),
-                    ),
-                    hoverColor: AppColors.grey100,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.grey200),
-                    ),
-                  ),
+                  decoration: CustomTextInputDecoration("Puberty age", themeController),
                   textInputAction: TextInputAction.next,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: themeController.isDark.value
+                        ? AppColors.grey100
+                        : AppColors.darkOnBackgroundColor,
+
+                  ),
                 ),
-
-
-
 
                 const SizedBox(height: 12),
 
@@ -390,29 +378,15 @@ class QazaView extends GetView<QazaController> {
                 TextFormField(
                   controller: controller.prayerController,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: "Have been regularly praying for?",
-                    filled: true,
-                    fillColor: AppColors.grey50,
-                    hintStyle: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: AppColors.grey500
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.emerald500, width: 2),
-                    ),
-                    hoverColor: AppColors.grey100,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.grey200),
-                    ),
+                  decoration: CustomTextInputDecoration("Have been regularly praying for?", themeController),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: themeController.isDark.value
+                        ? AppColors.grey100
+                        : AppColors.darkOnBackgroundColor,
+
                   ),
                 ),
-
 
 
                 SizedBox(height: 20,),
@@ -497,7 +471,6 @@ class QazaView extends GetView<QazaController> {
       ),
       barrierDismissible: false,
     );
-
   }
 
 

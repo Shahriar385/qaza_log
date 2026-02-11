@@ -6,6 +6,7 @@ import 'package:qaza_log/app/modules/daily/widgets/daily_prayer_cards.dart';
 import 'package:qaza_log/app/modules/daily/widgets/previous_prayer_card.dart';
 import 'package:qaza_log/app/utilities/bouncyTap.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/theme_controller.dart';
 import '../controllers/daily_controller.dart';
 
 class DailyView extends GetView<DailyController>{
@@ -15,6 +16,7 @@ class DailyView extends GetView<DailyController>{
   Widget build(BuildContext context) {
 
     final controller = Get.put(DailyController());
+    ThemeController themeController = Get.put(ThemeController());
 
 
 
@@ -29,8 +31,10 @@ class DailyView extends GetView<DailyController>{
 
     return Obx((){
       return Scaffold(
-          backgroundColor: AppColors.backgroundColor,
-          body: controller.allLogComplete.value? afterLogging(prayers, context):beforeLogging(prayers)
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          body: controller.allLogComplete.value
+              ? afterLogging(prayers, context, controller, themeController)
+              : beforeLogging(prayers, controller, themeController)
       );
     });
   }
@@ -39,7 +43,7 @@ class DailyView extends GetView<DailyController>{
 
 
   ////////////////////////////////////////
-  Widget beforeLogging(prayers){
+  Widget beforeLogging(prayers, controller, themeController){
     return Padding(
       padding: const EdgeInsets.only(left: 20, right: 20, top: 10, bottom: 20),
       child: Column(
@@ -54,6 +58,10 @@ class DailyView extends GetView<DailyController>{
                       style: GoogleFonts.inter(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
+                        color: themeController.isDark.value
+                            ? AppColors.grey100
+                            : AppColors.darkOnBackgroundColor,
+
                       )
                   ),
 
@@ -189,7 +197,7 @@ class DailyView extends GetView<DailyController>{
 
 
   ////////////////////////////////////////
-  Widget afterLogging(prayers, context) {
+  Widget afterLogging(prayers, context, controller, themeController) {
     return SingleChildScrollView(
       controller: controller.scrollController,
       child: Padding(
@@ -220,6 +228,9 @@ class DailyView extends GetView<DailyController>{
               style: GoogleFonts.inter(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
+                color: themeController.isDark.value
+                    ? AppColors.grey100
+                    : AppColors.darkOnBackgroundColor,
               )
             ),
       
@@ -251,7 +262,7 @@ class DailyView extends GetView<DailyController>{
                         decoration: BoxDecoration(
                             color: AppColors.emerald500.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.emerald100, width: 2)
+                            border: Border.all(color: AppColors.emerald500.withOpacity(0.1), width: 2)
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -328,9 +339,11 @@ class DailyView extends GetView<DailyController>{
               width: MediaQuery.of(context).size.width,
               padding: EdgeInsets.only(top: 6, bottom: 6),
               decoration: BoxDecoration(
-                  color: AppColors.whiteColor,
+                  color: Theme.of(context).colorScheme.onSurface,
                   borderRadius: BorderRadius.circular(32),
-                  border: Border.all(color: AppColors.grey200, width: 1)
+                  border: Border.all(color: themeController.isDark.value
+                      ? AppColors.grey200.withOpacity(0.1)
+                      :AppColors.grey200, width: 1)
               ),
               child: Padding(
                 padding: const EdgeInsets.all(20),
@@ -354,7 +367,9 @@ class DailyView extends GetView<DailyController>{
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.blackColor
+                            color: themeController.isDark.value
+                                ? AppColors.grey100
+                                : AppColors.darkOnBackgroundColor,
                           )
                         )
                       ],
@@ -381,8 +396,8 @@ class DailyView extends GetView<DailyController>{
                           padding: EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: controller.dailyPrayers[index] == 1
-                                ? AppColors.emerald100.withOpacity(0.7)
-                                : AppColors.grey300.withOpacity(0.2),
+                                ? AppColors.emerald500.withOpacity(0.1)
+                                : AppColors.grey300.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: controller.dailyPrayers[index] == 1
                                 ? AppColors.emerald500.withOpacity(0.1)
@@ -448,6 +463,9 @@ class DailyView extends GetView<DailyController>{
                     style: GoogleFonts.inter(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
+                      color: themeController.isDark.value
+                          ? AppColors.grey100
+                          : AppColors.darkOnBackgroundColor,
                     )
                   ),
 
@@ -477,13 +495,28 @@ class DailyView extends GetView<DailyController>{
               physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 final reversedList = controller.previousPrayerDetailsList.reversed.toList();
+                int completedPrayers = 0;
+                for(int i = 0; i < reversedList[index]["completedPrayersList"].length; i++){
+                  if(reversedList[index]["completedPrayersList"][i] == 1){
+                    completedPrayers++;
+                  }
+                }
+                if(index == 0){
+                  controller.dailyPrayerCompleted.value = completedPrayers;
+                }
+                controller.previousPrayerDetailsList[index]["completedPrayers"] = "${completedPrayers}/5";
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10), // Add spacing between cards
-                  child: PreviousPrayerCard(
-                    index: index,
-                    date: reversedList[index]["date"],
-                    completedPrayers: reversedList[index]["completedPrayers"],
-                    completedPrayersList: reversedList[index]["completedPrayersList"],
+                  child: BouncyTap(
+                    onTap: () {
+                      print("DailyPrayerCompleted: ${reversedList[index]["completedPrayers"]}");
+                    },
+                    child: PreviousPrayerCard(
+                      index: index,
+                      date: reversedList[index]["date"],
+                      completedPrayers: "${completedPrayers}/5",
+                      completedPrayersList: reversedList[index]["completedPrayersList"],
+                    ),
                   ),
                 );
               },

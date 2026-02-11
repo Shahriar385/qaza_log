@@ -30,7 +30,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
       margin: EdgeInsets.symmetric(horizontal: widget.margin),
       decoration: BoxDecoration(
         color: Theme.of(context).bottomNavigationBarTheme.backgroundColor ??
-            (Get.isDarkMode ? AppColors.cardBackground : AppColors.whiteColor),
+            (Get.isDarkMode ? AppColors.darkOnBackgroundColor : AppColors.whiteColor),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
@@ -39,7 +39,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Get.isDarkMode? AppColors.greyColor.withOpacity(0.1) : AppColors.blackColor.withOpacity(0.1),
             blurRadius: 10,
             spreadRadius: 2,
             offset: const Offset(0, -2),
@@ -57,8 +57,8 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
           ),
           _buildNavItem(
             index: 1,
-            icon: Icons.calendar_today_outlined,
-            activeIcon: Icons.calendar_today,
+            image: Image.asset("assets/images/salah_full.png", width: 24, height: 24, color: AppColors.grey400,),
+            activeImage: Image.asset("assets/images/salah_full.png", width: 25, height: 25, color: AppColors.primaryColor,),
             label: 'Daily',
           ),
           _buildNavItem(
@@ -80,9 +80,11 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
 
   Widget _buildNavItem({
     required int index,
-    required IconData icon,
-    required IconData activeIcon,
+    IconData? icon,
+    IconData? activeIcon,
     required String label,
+    Image? image,
+    Image? activeImage,
   }) {
     final isActive = widget.currentIndex == index;
 
@@ -97,12 +99,15 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            image != null
+                ? isActive? activeImage! : image
+                : Icon(
               isActive ? activeIcon : icon,
               color: isActive ? AppColors.primaryColor :
               Get.isDarkMode ? AppColors.grey400 : AppColors.greyColor,
               size: 24,
             ),
+
             const SizedBox(height: 4),
             Text(
               label,

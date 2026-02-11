@@ -5,9 +5,14 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:qaza_log/app/services/notification_service.dart';
+import 'package:qaza_log/app/utilities/bouncyTap.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/theme_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 import '../controllers/qaza_controller.dart';
 
 class QazaPrayerCard extends StatelessWidget{
@@ -34,12 +39,19 @@ class QazaPrayerCard extends StatelessWidget{
     /// If i initialize controller in Bindings then it doesn't work
     /// That's why i have no way but this
     var controller = Get.put(QazaController());
+    var profileController = Get.put(ProfileController());
+    ThemeController themeController = Get.put(ThemeController());
+
 
     return Container(
       padding: EdgeInsets.only(top: 20, bottom: 20, left: 12, right: 12),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: Theme.of(context).colorScheme.onSurface,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: themeController.isDark.value
+            ? AppColors.greyColor.withOpacity(0.5)
+            : AppColors.grey300,
+            width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -78,17 +90,21 @@ class QazaPrayerCard extends StatelessWidget{
                         style: GoogleFonts.inter(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.blackColor
+                            color: themeController.isDark.value
+                                ? AppColors.grey100
+                                : AppColors.darkOnBackgroundColor
                         )
                     ),
 
                     Text(
-                        "${remainingQazaPrayers.toString()} PRAYERS LEFT",
-                        style: GoogleFonts.inter(
-                            fontSize: 11,
-                            color: AppColors.grey400,
-                            fontWeight: FontWeight.bold
-                        )
+                      "${remainingQazaPrayers.toString()} PRAYERS LEFT",
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: themeController.isDark.value
+                            ? AppColors.greyColor
+                            : AppColors.grey400
+                      )
                     )
                   ],
                 ),
@@ -104,7 +120,9 @@ class QazaPrayerCard extends StatelessWidget{
                     height: 40,
                     width: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.grey50,
+                      color: themeController.isDark.value
+                          ? AppColors.grey200.withOpacity(0.1)
+                          : AppColors.grey100,
                       borderRadius: BorderRadius.circular(40),
                     ),
                     child: IconButton(
@@ -126,7 +144,9 @@ class QazaPrayerCard extends StatelessWidget{
                         style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.blackColor
+                            color: themeController.isDark.value
+                                ? AppColors.grey100
+                                : AppColors.darkOnBackgroundColor
                         )
                     );
                   }),
@@ -140,14 +160,39 @@ class QazaPrayerCard extends StatelessWidget{
                     height: 40,
                     width: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.emerald500,
+                      color: themeController.isDark.value
+                          ? AppColors.primaryColor
+                          : AppColors.emerald500,
                       borderRadius: BorderRadius.circular(40),
                     ),
                     child: IconButton(
                         onPressed: (){
+
                           controller.prayedOneQaza(prayerName);
                           HapticFeedback.lightImpact();
                           controller.saveDataIntoLocal();
+                          // Now check for milestones AFTER the increment
+                          double currentPercent = controller.percentage();
+
+                          // Check if we've hit a milestone (use range instead of exact match)
+                          List<int> milestones = [10, 20, 30, 40, 50, 60, 75, 90, 100];
+
+                          for (int milestone in milestones) {
+                            // Check if we're at or just crossed the milestone
+                            if (currentPercent == milestone) {
+                              NotificationService().showNotification(
+                                  id: 0,
+                                  title: "Milestone Achieved 🥇",
+                                  body: "You have achieved ${controller.currentBadge()} badge 🏆",
+                                  payload: "/profile"
+                              );
+                              break; // Only show one notification at a time
+                            }
+                          }
+
+                          String mileStone = controller.currentMilestone();
+                          controller.user_box.put("currentMilestone", mileStone);
+
                           if(controller.isCompleted(prayerName)){
                             if(controller.isAllCompleted()){
                               Get.dialog(CustomDialog(context, controller));
@@ -203,9 +248,12 @@ class QazaPrayerCard extends StatelessWidget{
           /// Progress Bar
           LinearProgressIndicator(
             value: ((totalQazaPrayers - remainingQazaPrayers) / totalQazaPrayers),
-            backgroundColor: AppColors.grey200,
+            backgroundColor: themeController.isDark.value
+                ? AppColors.grey800
+                : AppColors.grey200,
             valueColor: AlwaysStoppedAnimation<Color>(progressColor ?? AppColors.primaryColor),
-            minHeight: 5,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(10),
           )
 
         ],
@@ -242,6 +290,7 @@ class QazaPrayerCard extends StatelessWidget{
                   style: GoogleFonts.inter(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
+                    color: AppColors.slate900
                   ),
                 ),
 
@@ -301,18 +350,19 @@ class QazaPrayerCard extends StatelessWidget{
 
 
 
+
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.7,
                   height: 55,
                   child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.blackColor,
+                        backgroundColor: AppColors.slate900,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
                       ),
                       onPressed: (){
-
+                        Get.back();
                       },
                       child: Text(
                           "May Allah Accept",
@@ -325,6 +375,7 @@ class QazaPrayerCard extends StatelessWidget{
                   ),
                 ),
 
+
                 SizedBox(height: 15,),
 
 
@@ -332,21 +383,12 @@ class QazaPrayerCard extends StatelessWidget{
             ),
           ),
           Positioned(
-              top: -MediaQuery.of(context).size.height * 0.07,
+              top: -MediaQuery.of(context).size.height * 0.20,
               child: Container(
                 padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.whiteColor.withOpacity(0.3),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 1,
-                      spreadRadius: 1,
-                    )
-                  ]
-                ),
-                child: Icon(LucideIcons.trophy, color: AppColors.ishaColor, size: 75),
+                height: 250,
+                width: 250,
+                child: Lottie.asset('assets/animations/trophy_animation.json', repeat: false),
               )
           )
         ],

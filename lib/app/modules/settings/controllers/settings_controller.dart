@@ -1,10 +1,12 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
+import 'package:qaza_log/app/data/import_export_hive_data.dart';
 import 'package:qaza_log/app/modules/auth/controllers/firebase_auth.dart';
 import '../../qaza/models/qaza_namaz_hive_model.dart';
 
 class SettingsController extends GetxController {
-  RxBool toggleOn = false.obs; // For Notification
+  RxBool toggleOn = true.obs; // For Notification
   RxBool isSyncing = false.obs; // For Sync
   Rx<DateTime?> lastSyncTime = Rx<DateTime?>(null); // Stores last sync time on runtime
 
@@ -30,6 +32,7 @@ class SettingsController extends GetxController {
   void onInit() {
     super.onInit();
 
+    toggleOn.value = user_details.get("toggleOn", defaultValue: true);
     // Read from Hive and convert string to DateTime
     String? savedTime = lastSyncedBox.get('last_sync');
     if (savedTime != null && savedTime.isNotEmpty) {
@@ -43,7 +46,10 @@ class SettingsController extends GetxController {
       photoURL = user_details_data['photoUrl'];
 
       // Getting Login info from Hive
-      isLoggedIn = user_details.get('isLoggedIn');
+      isLoggedIn = user_details.get('isLoggedIn', defaultValue: false);
+    } else {
+      email = "No email assigned";
+      displayName = "Guest";
     }
   }
 
@@ -69,7 +75,7 @@ class SettingsController extends GetxController {
   }
 
 
-  void signOut() async {
+  void signOut(context) async {
     lastSyncedBox.clear();
     qaza_box.clear();
     user_details.clear();
@@ -81,5 +87,34 @@ class SettingsController extends GetxController {
     await GoogleFirebaseAuth().signOut();
     Get.offAllNamed('/auth');
   }
+
+
+
+
+
+  void backupData() async {
+    ImportExportHiveData backupService = ImportExportHiveData();
+    var file = await backupService.exportAllData();
+    if (file != null) {
+      print("file_path: ${file.path}");
+      Get.snackbar(
+        'Backup Complete',
+        'Backup saved to: ${file.path}',
+        backgroundColor: Colors.green,
+      );
+    }
+  }
+
+  void restoreData() async {
+    ImportExportHiveData backupService = ImportExportHiveData();
+    bool success = await backupService.importFromPicker();
+    if (success) {
+    }
+  }
+
+
+
+
 }
+
 

@@ -1,6 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:qaza_log/app/modules/qaza/controllers/qaza_controller.dart';
+import 'package:qaza_log/app/services/notification_service.dart';
+import 'package:qaza_log/app/theme/theme_controller.dart';
 import '../../../theme/app_colors.dart';
 import '../controllers/daily_controller.dart';
 
@@ -27,6 +32,8 @@ class DailyPrayerCards extends StatefulWidget {
 class DailyPrayerCardsState extends State<DailyPrayerCards>{
 
   late var controller = DailyController();
+  late ThemeController themeController = Get.put(ThemeController());
+
 
 
   @override
@@ -57,7 +64,7 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                       width: MediaQuery.of(context).size.width,
                       padding: EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.whiteColor,
+                        color: Theme.of(context).colorScheme.onSurface,
                         borderRadius: BorderRadius.circular(42),
                       ),
                       child: Padding(
@@ -82,7 +89,9 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                                 style: GoogleFonts.inter(
                                     fontSize: 26,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.blackColor
+                                    color: themeController.isDark.value
+                                      ? AppColors.grey100
+                                      : AppColors.darkOnBackgroundColor,
                                 )
                             ),
 
@@ -105,7 +114,7 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                                   child: InkWell(
                                     onTap: (){
                                       controller.markMiss();
-                                      widget.controller.box.put("dailyPrayerCompleted", widget.controller.dailyPrayerCompleted.value);
+                                      print("DailyPrayerCompleted: ${widget.controller.dailyPrayerCompleted.value}");
 
                                       if(widget.prayerName == "Isha"){
 
@@ -166,8 +175,10 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                                       controller.markDone();
                                       widget.controller.dailyPrayerCompleted.value++;
                                       widget.controller.box.put("dailyPrayerCompleted", widget.controller.dailyPrayerCompleted.value);
+                                      print("DailyPrayerCompleted: ${widget.controller.dailyPrayerCompleted.value}");
 
                                       if(widget.prayerName == "Isha"){
+
 
                                         // Get current date for comparison
                                         String currentDate = widget.controller.previousPrayerDetailsMap["date"];
@@ -190,7 +201,14 @@ class DailyPrayerCardsState extends State<DailyPrayerCards>{
                                         widget.controller.box.put("allLogComplete", true);
                                         widget.controller.allLogComplete.value = true;
 
+
+
+                                        if( widget.controller.dailyPrayerCompleted.value == 5  && widget.controller.user_details.get("toggleOn")){
+                                          print("DAILY: ${widget.controller.user_details.get("toggleOn")}");
+                                          NotificationService().showNotification(id: 0, title: "Ma Sha Allah 🌟", body: "You have completed all of your prayers!", payload: "/daily");
+                                        }
                                       }
+
 
                                       widget.controller.dailyPrayers.add(1);
                                       widget.controller.box.put("dailyPrayersList", widget.controller.dailyPrayers);

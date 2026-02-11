@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:qaza_log/app/modules/profile/views/profile_view.dart';
 import '../../../controllers/navigation_controller_controller.dart';
 import '../../daily/views/daily_view.dart';
@@ -28,6 +29,7 @@ class LauncherController extends GetxController {
   void onInit() {
     super.onInit();
     pageController = PageController(initialPage: 0);
+    checkForUpdate();
   }
 
   @override
@@ -46,5 +48,24 @@ class LauncherController extends GetxController {
     super.dispose();
     pageController.dispose();
   }
+
+
+
+  Future<void> checkForUpdate()async{
+    await InAppUpdate.checkForUpdate().then((info){
+      if(info.updateAvailability == UpdateAvailability.updateAvailable){
+        InAppUpdate.startFlexibleUpdate();
+        InAppUpdate.completeFlexibleUpdate().then((_){}).catchError((error){
+          print(error);
+        });
+      }
+    });
+  }
+
+
+
+
+
+
 
 }

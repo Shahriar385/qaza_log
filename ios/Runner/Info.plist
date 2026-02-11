@@ -10,6 +10,15 @@
     </array>
 	<key>CFBundleDisplayName</key>
 	<string>Qaza Log</string>
+	<key>UIFileSharingEnabled</key>
+    <true/>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>App needs access to documents to backup your prayer data</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>App needs access to downloads to save backup files</string>
+	<string>Qaza Log</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

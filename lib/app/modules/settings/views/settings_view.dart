@@ -1,10 +1,15 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:qaza_log/app/utilities/bouncyTap.dart';
 import '../../../data/store_user_data.dart';
+import '../../../dialogs/privacy_dialog_content.dart';
+import '../../../dialogs/report_issue_dialog.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/theme_controller.dart';
+import '../../launcher/controllers/launcher_controller.dart';
 import '../controllers/settings_controller.dart';
 
 class SettingsView extends GetView<SettingsController> {
@@ -13,14 +18,24 @@ class SettingsView extends GetView<SettingsController> {
   Widget build(BuildContext context) {
 
     final controller = Get.put(SettingsController());
+    ThemeController themeController = Get.put(ThemeController());
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundColor,
+        backgroundColor: Theme.of(context).colorScheme.onSurface,
         surfaceTintColor: AppColors.backgroundColor,
         elevation: 0,
-        title: Text("Settings"),
+        title: Text("Settings", style: GoogleFonts.inter(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: themeController.isDark.value
+                ? AppColors.grey100
+                : AppColors.darkOnBackgroundColor
+        )),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: AppColors.grey400 ), onPressed: () { Get.back(); },
+        ),
         centerTitle: true,
         shadowColor: AppColors.emerald100,
       ),
@@ -36,8 +51,8 @@ class SettingsView extends GetView<SettingsController> {
                   style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.grey400,
-                      letterSpacing: 1
+                      letterSpacing: 1,
+                    color: AppColors.grey400,
                   )
               ),
 
@@ -46,22 +61,38 @@ class SettingsView extends GetView<SettingsController> {
               ///--------Account Profile--------///
               BouncyTap(
                 onTap: () {
-                  //Get.toNamed(Routes.PROFILE);
+                  final launcherController = Get.find<LauncherController>();
+                  launcherController.pageController.jumpToPage(3);
+                  Get.back();
                 },
                 child: Container(
                   width: MediaQuery.of(context).size.width,
                   padding: EdgeInsets.only(top: 14, bottom: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
+                    color: Theme.of(context).colorScheme.onSurface,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.emerald500.withOpacity(0.5)
+                        color: AppColors.whiteColor.withOpacity(0.5)
                       )
                     ]
                   ),
                   child: ListTile(
-                    leading: ClipOval(child: Image.network("${controller.photoURL}",)),
+                    leading: ClipOval(
+                      child: controller.photoURL == ""
+                        ? Icon(Icons.person, size: 40, color: themeController.isDark.value
+                          ? AppColors.whiteColor
+                          : AppColors.darkOnBackgroundColor,
+                      )
+                        :CachedNetworkImage(
+                          key: UniqueKey(),
+                          imageUrl: controller.photoURL,
+                          placeholder: (context, url) => Icon(Icons.person, size: 40, color: themeController.isDark.value
+                              ? AppColors.whiteColor
+                              : AppColors.darkOnBackgroundColor,
+                          )
+                        ,)
+                    ),
                     title: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -70,7 +101,9 @@ class SettingsView extends GetView<SettingsController> {
                         style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF324154)
+                            color: themeController.isDark.value
+                                ? AppColors.grey100
+                                : AppColors.darkOnBackgroundColor
                         )),
 
 
@@ -109,7 +142,7 @@ class SettingsView extends GetView<SettingsController> {
                 width: MediaQuery.of(context).size.width,
                 padding: EdgeInsets.only(top: 6, bottom: 6),
                 decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
+                    color: Theme.of(context).colorScheme.onSurface,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
@@ -135,7 +168,9 @@ class SettingsView extends GetView<SettingsController> {
                           style: GoogleFonts.inter(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF324154)
+                              color: themeController.isDark.value
+                                  ? AppColors.grey100
+                                  : AppColors.darkOnBackgroundColor
                           )
                       ),
                       trailing: Transform.scale(
@@ -144,6 +179,7 @@ class SettingsView extends GetView<SettingsController> {
                           value: controller.toggleOn.value,
                           onChanged: (value) {
                             controller.setToggle(value);
+                            controller.user_details.put("toggleOn", value);
                           },
                           activeColor: AppColors.emerald50,
                           activeTrackColor: AppColors.emerald500,
@@ -157,7 +193,9 @@ class SettingsView extends GetView<SettingsController> {
                                             ),
                                   ),
 
-                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: themeController.isDark.value
+                        ? AppColors.grey800
+                        : AppColors.grey100,)),
 
                     BouncyTap(
                       onTap: () {  },
@@ -176,7 +214,9 @@ class SettingsView extends GetView<SettingsController> {
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF324154)
+                                color: themeController.isDark.value
+                                    ? AppColors.grey100
+                                    : AppColors.darkOnBackgroundColor
                             )
                         ),
                         trailing: Padding(
@@ -193,7 +233,9 @@ class SettingsView extends GetView<SettingsController> {
                       ),
                     ),
 
-                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: themeController.isDark.value
+                        ? AppColors.grey800
+                        : AppColors.grey100,)),
 
                     BouncyTap(
                       onTap: () {  },
@@ -212,7 +254,9 @@ class SettingsView extends GetView<SettingsController> {
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF324154)
+                                color: themeController.isDark.value
+                                    ? AppColors.grey100
+                                    : AppColors.darkOnBackgroundColor
                             )
                         ),
                         trailing: Text(
@@ -250,7 +294,7 @@ class SettingsView extends GetView<SettingsController> {
                 width: MediaQuery.of(context).size.width,
                 padding: EdgeInsets.only(top: 6, bottom: 6),
                 decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
+                    color: Theme.of(context).colorScheme.onSurface,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
@@ -262,7 +306,9 @@ class SettingsView extends GetView<SettingsController> {
                   children: [
 
                     BouncyTap(
-                      onTap: () {  },
+                      onTap: () {
+                        showPrivacyDialog();
+                      },
                       child: ListTile(
                         contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
                         leading: Container(
@@ -278,17 +324,23 @@ class SettingsView extends GetView<SettingsController> {
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF324154)
+                                color: themeController.isDark.value
+                                    ? AppColors.grey100
+                                    : AppColors.darkOnBackgroundColor
                             )
                         ),
                         trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
                       ),
                     ),
 
-                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: themeController.isDark.value
+                        ? AppColors.grey800
+                        : AppColors.grey100,)),
 
                     BouncyTap(
-                      onTap: () {  },
+                      onTap: () {
+                        controller.backupData();
+                      },
                       child: ListTile(
                         contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
                         leading: Container(
@@ -304,17 +356,23 @@ class SettingsView extends GetView<SettingsController> {
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF324154)
+                                color: themeController.isDark.value
+                                    ? AppColors.grey100
+                                    : AppColors.darkOnBackgroundColor
                             )
                         ),
                         trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
                       ),
                     ),
 
-                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: themeController.isDark.value
+                        ? AppColors.grey800
+                        : AppColors.grey100,)),
 
                     BouncyTap(
-                      onTap: () {  },
+                      onTap: () {
+                        controller.restoreData();
+                      },
                       child: ListTile(
                         contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
                         leading: Container(
@@ -330,14 +388,18 @@ class SettingsView extends GetView<SettingsController> {
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF324154)
+                                color: themeController.isDark.value
+                                    ? AppColors.grey100
+                                    : AppColors.darkOnBackgroundColor
                             )
                         ),
                         trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
                       ),
                     ),
 
-                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: AppColors.grey100,)),
+                    SizedBox(width: MediaQuery.of(context).size.width-70, height: 1, child: Divider(color: themeController.isDark.value
+                        ? AppColors.grey800
+                        : AppColors.grey100,)),
 
                     SizedBox(height: 10,),
 
@@ -377,7 +439,7 @@ class SettingsView extends GetView<SettingsController> {
                 width: MediaQuery.of(context).size.width,
                 padding: EdgeInsets.only(top: 6, bottom: 6),
                 decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
+                    color: Theme.of(context).colorScheme.onSurface,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
@@ -389,7 +451,9 @@ class SettingsView extends GetView<SettingsController> {
                   children: [
 
                     BouncyTap(
-                      onTap: () {  },
+                      onTap: () {
+                        showReportDialog(context);
+                      },
                       child: ListTile(
                         contentPadding: EdgeInsets.only(top: 5, bottom: 5, left: 15, right: 15),
                         leading: Container(
@@ -398,17 +462,19 @@ class SettingsView extends GetView<SettingsController> {
                             color: AppColors.primaryColor.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(12,),
                           ),
-                          child: Icon(Icons.help_outline_rounded, color: AppColors.primaryColor, size: 20,),
+                          child: Icon(Icons.report, color: AppColors.primaryColor, size: 20,),
                         ),
                         title: Text(
-                            "Help & Support",
+                            "Report a Problem",
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF324154)
+                                color: themeController.isDark.value
+                                    ? AppColors.grey100
+                                    : AppColors.darkOnBackgroundColor
+
                             )
                         ),
-                        trailing: Icon(Icons.arrow_forward_ios_sharp, color: AppColors.grey400, size: 15,),
                       ),
                     ),
 
@@ -424,11 +490,13 @@ class SettingsView extends GetView<SettingsController> {
               ///--------Sync Btn--------///
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.whiteColor,
+                  color: Theme.of(context).colorScheme.onSurface,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.emerald500.withOpacity(0.1),
+                      color:themeController.isDark.value
+                          ? AppColors.grey800
+                          : AppColors.emerald500.withOpacity(0.1),
                       spreadRadius: 1,
                       blurRadius: 10,
                       offset: Offset(0, 10)
@@ -436,7 +504,6 @@ class SettingsView extends GetView<SettingsController> {
                   ]
                 ),
                 padding: const EdgeInsets.fromLTRB(15,15,15,15),
-                margin: EdgeInsets.symmetric(horizontal: 10),
                 width: double.infinity,
                 child: Column(
                   children: [
@@ -450,7 +517,10 @@ class SettingsView extends GetView<SettingsController> {
                                 "Cloud Sync",
                                 style: GoogleFonts.outfit(
                                     fontSize: 19,
-                                    fontWeight: FontWeight.w500
+                                    fontWeight: FontWeight.w500,
+                                    color: themeController.isDark.value
+                                        ? AppColors.grey100
+                                        : AppColors.darkOnBackgroundColor
                                 )
                             ),
                             Obx(() {
@@ -485,6 +555,7 @@ class SettingsView extends GetView<SettingsController> {
                     Obx((){
                       return SizedBox(
                         width: double.infinity,
+                        height: 50,
                         child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.emerald500,
@@ -523,7 +594,7 @@ class SettingsView extends GetView<SettingsController> {
               Center(
                 child: ClipOval(
                   child: Image.asset(
-                    'assets/images/logo.png',
+                    'assets/images/qaza_log_logo.jpg',
                     width: 80,
                     height: 80,
                     fit: BoxFit.cover,
@@ -566,5 +637,40 @@ class SettingsView extends GetView<SettingsController> {
       ),
     );
   }
+
+
+
+
+
+
+  void showPrivacyDialog() {
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: PrivacyDialogContent(),
+      ),
+      barrierDismissible: false,
+    );
+  }
+
+
+
+
+
+  Future<void> showReportDialog(BuildContext context) {
+    return showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => const Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+        child: ReportIssueDialog(),
+      ),
+    );
+  }
+
+
+
 }
 

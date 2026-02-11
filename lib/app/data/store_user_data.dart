@@ -11,6 +11,7 @@ class StoreUserData {
 
 
   Future<void> syncUserDataToCloud(uid) async {
+    print("IsLoggedIn: "+controller.isLoggedIn.toString());
     if(controller.isLoggedIn == false) {
       Get.snackbar("Error", "You are not logged in");
       return;
@@ -20,10 +21,6 @@ class StoreUserData {
 
     try{
       await SyncWithFirebase().uploadToFirestore(uid);
-      controller.lastSyncedBox.put('last_sync', DateTime.now().toString());
-      controller.isSyncing.value = false;
-      controller.lastSyncTime.value = DateTime.now();
-
     } catch (e){
       print("Sync error: $e");
     }

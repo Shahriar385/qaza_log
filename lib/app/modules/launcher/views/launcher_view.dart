@@ -1,9 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
+import 'package:hive/hive.dart';
 import 'package:qaza_log/app/theme/app_colors.dart';
 import '../../../routes/app_pages.dart';
+import '../../../theme/theme_controller.dart';
 import '../controllers/launcher_controller.dart';
 import '../../../utilities/custom_bottom_nav_view.dart';
 
@@ -13,13 +14,11 @@ class LauncherView extends GetView<LauncherController> {
   Widget build(BuildContext context) {
 
     LauncherController controller = Get.put(LauncherController());
-
-
-
+    final themeController = Get.put(ThemeController());
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         toolbarHeight: 65,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,7 +28,7 @@ class LauncherView extends GetView<LauncherController> {
               style: GoogleFonts.inter(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: AppColors.slate900
+                color: Theme.of(context).colorScheme.onSecondary,
               ),
             ),
 
@@ -38,26 +37,54 @@ class LauncherView extends GetView<LauncherController> {
                 style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Colors.grey
+                    color: themeController.isDark.value
+                        ? AppColors.grey700
+                        : AppColors.slate400,
+
                 )
             )
           ],
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: InkWell(
-              onTap: (){
-                if(controller.isLoggedIn){
-                  Get.toNamed(Routes.SETTINGS);
-                }else{
-                  Get.toNamed(Routes.AUTH);
-                }
 
-              },
-              child: Icon(Icons.settings, color: AppColors.slate900, size: 30,),
-            ),
-          )
+          Obx(() {
+            return Container(
+              decoration: BoxDecoration(
+                color: themeController.isDark.value? AppColors.darkOnBackgroundColor :AppColors.grey200,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: EdgeInsets.all(8),
+              child: InkWell(
+                onTap: (){
+                  themeController.toggleTheme();
+
+                },
+                child:  themeController.isDark.value
+                    ? Icon(Icons.light_mode_outlined, color: themeController.isDark.value? AppColors.grey200 :AppColors.darkOnBackgroundColor, size: 24,)
+                    : Icon(Icons.dark_mode_outlined, color: themeController.isDark.value? AppColors.darkOnBackgroundColor :AppColors.darkOnBackgroundColor, size: 24,),
+              ),
+            );
+          }),
+
+          SizedBox(width: 10,),
+
+          Container(
+              decoration: BoxDecoration(
+                color: themeController.isDark.value? AppColors.darkOnBackgroundColor :AppColors.grey200,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: EdgeInsets.all(8),
+              child:
+              InkWell(
+                onTap: (){
+                  Get.toNamed(Routes.SETTINGS);
+                },
+                child: Icon(Icons.settings, color: themeController.isDark.value? AppColors.grey200 :AppColors.darkOnBackgroundColor, size: 24,),
+              )
+          ),
+
+          SizedBox(width: 10,),
+
         ],
       ),
 
@@ -71,7 +98,7 @@ class LauncherView extends GetView<LauncherController> {
       ),
 
       bottomNavigationBar: Container(
-        color: AppColors.backgroundColor,
+        color: Theme.of(context).colorScheme.surface,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(15,10,15,15),
           child: Obx(() => CustomBottomNav(

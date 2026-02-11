@@ -46,4 +46,15 @@ class AppColors {
   static const Color grey700 = Color(0xFF334155);
   static const Color grey800 = Color(0xFF1E293B);
   static const Color grey900 = Color(0xFF0F172A);
+
+
+
+
+
+
+  // Dark Theme Colors
+  static const Color darkBackgroundColor = Color(0xFF020617);
+  static const Color darkOnBackgroundColor = Color(0xFF0f1729);
+
+
 }

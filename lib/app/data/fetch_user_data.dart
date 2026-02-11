@@ -65,6 +65,12 @@ class FetchUserData {
       if (snapshot.exists) {
         final data = snapshot.data() as Map<String, dynamic>; // Converting the snapshot into List
         List<dynamic> previousPrayerDetailsList = data['dailyPrayers'];
+        for(int i = 0; previousPrayerDetailsList.length > i; i++){
+          if(previousPrayerDetailsList[i]["date"] == formattedDate(DateTime.now())){
+            dailyBox.put("dailyPrayerCompleted", int.parse(previousPrayerDetailsList[i]["completedPrayers"].split('/')[0]));
+            dailyBox.put("dailyPrayersList", previousPrayerDetailsList[i]["completedPrayersList"]);
+          }
+        }
         dailyBox.put("previousPrayerDetailsList", previousPrayerDetailsList);
       }
     } catch (e){
@@ -72,6 +78,15 @@ class FetchUserData {
     }
   }
 
+  String formattedDate(DateTime date){
+    final dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+    String day = dayNames[date.weekday - 1]; // weekday is 1-7
+    String month = monthNames[date.month - 1]; // month is 1-12
+
+    return '$day, $month ${date.day}';
+  }
 
 }
